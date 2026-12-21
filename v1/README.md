@@ -1,0 +1,41 @@
+# 買餸 · 今晚食乜餸 — v1
+
+A PWA for planning dishes and building a shopping list. Plain HTML/CSS/JS (ES modules), no build step,
+so it can be hosted as static files on GitHub Pages or Netlify for free.
+
+## 版本 / Versions
+Each version lives in its own folder (`v1/`, `v2/`, …). Earlier folders are never edited.
+
+## v1 包括 / What v1 has
+- 登入頁：電郵＋密碼、Google 登入、忘記密碼、電郵確認（Supabase 內置）。未設定 Supabase 時有「本機試用模式」。
+- 主頁三個大掣：今晚食乜餸（菜單）、材料庫、購買清單。
+- 菜單：搜尋、按名稱／評分／最近排序、按類別篩選、星星評分、人數（可揀可唔揀，份量自動計）。
+- 新增／編輯菜式：類別（魚、肉、菜、其他＋自己打）同國家／地區必填，未填好「儲存」掣唔撳得；材料可以撳一下加，或者長按拖落框；數量＋自由單位；做法；成品相（自動壓縮至約 300 KB）。儲存後返去菜單。
+- 材料庫：調味料／材料兩欄，預載約 90 樣（包括柴米油鹽醬醋茶），統一風格圖示；可以新增、改名、改分類、換自己張相、刪除。
+- 購買清單：剔咗已買、「屋企有」、編輯掣（改數量／單位、刪除、清除已買、清空）、可選「合併相同材料」、分享去 WhatsApp（文字）。
+- 日用品加購（清單最底）：洗手液、沖涼液、洗頭水、護髮素、廚房紙、廁紙、紙巾、洗潔精、洗衣液、牙膏、垃圾袋、保鮮紙；可以加自己嘅。
+- 個人資料：顯示名稱、唯一用戶名、10 個預設頭像或上載相、更改密碼（全部有「儲存」掣）。
+- 設定：4 個主題（和紙、墨、抹茶、櫻），全部用 theme tokens（`css/tokens.css`）。
+- 本地優先：資料即刻由 IndexedDB 出，背景同步去 Supabase，Realtime 推送，最後修改為準，相片遲啲先載。
+- Service worker：離線都開到（超市冇訊號都得）。
+
+## 設定 Supabase（一次）
+1. 去 supabase.com 開免費帳戶，New project。
+2. SQL Editor → New query → 貼 `supabase/schema.sql` 全部 → Run。
+3. Authentication → Providers：Email 開住（Confirm email 開住）。Google：跟 Supabase 教學喺 Google Cloud 開 OAuth client，將 Client ID／Secret 貼入去。
+4. Authentication → URL Configuration：Site URL 同 Redirect URLs 加你個網址（例如 `https://<user>.github.io/<repo>/v1/`）。
+5. Project Settings → API：抄 Project URL 同 anon public key，填入 `js/config.js`。
+6. 注意：免費 project 一個星期冇人用會暫停，入 Supabase dashboard 撳 Restore 就得。
+
+## 上載（GitHub Pages）
+將成個 repo push 上 GitHub → Settings → Pages → Deploy from branch → `main` / root。
+App 網址就係 `https://<user>.github.io/<repo>/v1/`。
+
+## 喺 iPhone 安裝
+Safari 開網址 → 分享掣 → 加至主畫面。第一次開要上網。
+
+## 改 shell 檔案之後
+`sw.js` 入面 `VERSION` 要加一，手機先會攞新版本。
+
+## 未做（之後版本）
+線上人仔／頭像（3D）、音效同音樂、食譜分享圈、地圖同傳單價錢、「幫我揀」隨機掣。

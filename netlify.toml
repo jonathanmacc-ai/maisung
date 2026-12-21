@@ -1,0 +1,9 @@
+# Netlify serves the latest version folder. Older versions stay in the repo untouched.
+[build]
+  publish = "v2"
+  command = ""
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
