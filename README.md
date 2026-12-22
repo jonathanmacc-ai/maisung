@@ -1,7 +1,7 @@
 # 買餸 · 今晚食乜餸
 
 Each version lives in its own folder (`v1/`, `v2/`, …) and earlier folders are never edited.
-Netlify publishes the folder named in `netlify.toml` (currently `v6`).
+Netlify publishes the folder named in `netlify.toml` (currently `v7`).
 
 - `v1/` first build, local trial mode only
 - `v1-preview/` phone preview copy of v1 (skips login)
@@ -10,3 +10,4 @@ Netlify publishes the folder named in `netlify.toml` (currently `v6`).
 - `v4/` v3 + lucky draw on the home page, cart dashboard and badge, shared ingredients merged by default, seasonings in their own section
 - `v5/` v4 + servings picker as a scroll-wheel select that starts at 請選擇
 - `v6/` v5 + home as three vertical bands, pull-up 抽一抽 curtain with a ~3 s ball-machine animation
+- `v7/` v6 + sign-up wording: username example molly_yau, 可以點稱呼？ label
