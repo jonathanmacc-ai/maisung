@@ -1,0 +1,206 @@
+import { esc, $, $$, toast, fmtQty, now } from '../util.js';
+import * as store from '../store.js';
+import { topbar, backBtn, confirmSheet, openSheet, closeSheet } from '../ui.js';
+import { pickPhoto } from '../images.js';
+import { groupItems, mergeOn, setMerge, summary } from '../cart.js';
+
+const ui = { edit: false };
+
+function rowHTML(g) {
+  const state = g.at_home ? 'home' : g.checked ? 'done' : '';
+  const qty = g.qtyText;
+  const from = g.source === 'household' ? '' : (g.shared ? '🔗 ' : '') + g.from;
+  return `<li class="${state}" data-ids="${esc(g.ids.join(','))}">
+    <button class="cb" data-act="check" aria-label="${g.checked ? '取消已買' : '剔咗已買'}">✓</button>
+    <span class="txt">${ui.edit ? `<input class="name-edit" data-f="name" value="${esc(g.name)}" maxlength="30" aria-label="名稱">` : `<span class="nm">${esc(g.name)}</span>`}${from ? `<span class="from">${esc(from)}</span>` : ''}</span>
+    ${ui.edit && g.ids.length === 1
+      ? `<input class="qty-edit" type="number" inputmode="decimal" step="any" data-f="qty" value="${esc(fmtQty(g.qty))}" aria-label="數量"><input class="unit-edit" data-f="unit" value="${esc(g.unit || '')}" aria-label="單位">`
+      : qty ? `<span class="qty">${esc(qty)}</span>` : ''}
+    ${ui.edit
+      ? `<button class="icon-btn del" data-act="del" aria-label="刪除">✕</button>`
+      : g.checked && !g.at_home ? '' : `<button class="home-btn" data-act="home">${g.at_home ? '屋企有 ✓' : '屋企有'}</button>`}
+  </li>`;
+}
+
+/** Edit a 日用品 item (built-in or own): name, emoji, photo, delete. */
+function editHousehold(h) {
+  const draft = { ...h };
+  const thumb = () => (draft.photo ? `<img src="${esc(draft.photo)}" alt="">` : esc(draft.emoji || '🧴'));
+  const el = openSheet({
+    title: '編輯日用品',
+    body: `
+      <div class="photo-pick field"><div class="thumb house-thumb" id="hthumb">${thumb()}</div>
+        <div class="stack"><button type="button" class="btn-small" id="hphoto">用自己張相</button>
+        <button type="button" class="btn-small ${draft.photo ? '' : 'hidden'}" id="hrm">用返預設圖</button></div></div>
+      <div class="field"><label for="hname">名稱 <span class="req">*</span></label><input id="hname" maxlength="20" value="${esc(draft.name)}"></div>
+      <div class="field"><label for="hemoji">圖示（冇相時用）</label><input id="hemoji" maxlength="4" value="${esc(draft.emoji || '')}" style="max-width:90px;font-size:22px;text-align:center"></div>
+      <div class="error" id="herr"></div>
+      <button class="btn-primary btn-block" id="hsave">儲存</button>
+      <button class="btn-block danger" id="hdel" style="margin-top:10px">由日用品移除</button>`,
+  });
+  const redraw = () => { $('#hthumb', el).innerHTML = thumb(); $('#hrm', el).classList.toggle('hidden', !draft.photo); };
+  $('#hemoji', el).oninput = (e) => { draft.emoji = e.target.value; redraw(); };
+  $('#hphoto', el).onclick = async () => {
+    const url = await pickPhoto({ maxDim: 600, square: true, target: 120 * 1024 });
+    if (url) { Object.assign(draft, { photo: url, _photoPending: true, photo_v: now(), photo_path: null }); redraw(); }
+  };
+  $('#hrm', el).onclick = () => { Object.assign(draft, { photo: null, _photoPending: false, photo_v: now(), photo_path: null }); redraw(); };
+  $('#hsave', el).onclick = async () => {
+    const name = $('#hname', el).value.trim();
+    if (!name) { $('#herr', el).textContent = '請填名稱'; return; }
+    if (store.householdItems().some((x) => x.name === name && x.id !== h.id)) { $('#herr', el).textContent = `已經有「${name}」`; return; }
+    await store.saveHousehold({ ...draft, name, emoji: (draft.emoji || '').trim() || '🧴' });
+    // keep rows already on the list in step with the new name
+    for (const i of store.listItems()) if (i.source === 'household' && i.household_id === h.id && i.name !== name) await store.updateItem(i.id, { name });
+    closeSheet();
+    toast('已儲存');
+  };
+  $('#hdel', el).onclick = async () => {
+    closeSheet();
+    if (await confirmSheet(`由日用品移除「${h.name}」？`, '移除')) await store.deleteHousehold(h.id);
+  };
+}
+
+export function renderList(app) {
+  app.innerHTML = `${topbar('購買清單', { left: backBtn('#/home'), right: `<button class="btn-small" id="edit">${ui.edit ? '完成' : '編輯'}</button>` })}
+    <div class="page" id="list-page"></div>`;
+  const page = $('#list-page', app);
+
+  const draw = () => {
+    const all = store.listItems();
+    const food = all.filter((i) => i.source !== 'household' && i.kind !== 'seasoning');
+    const seas = all.filter((i) => i.source !== 'household' && i.kind === 'seasoning');
+    const house = all.filter((i) => i.source === 'household');
+    const sortDone = (a, b) => (a.at_home - b.at_home) || (a.checked - b.checked);
+    const groups = groupItems(food).sort(sortDone);
+    const sgroups = groupItems(seas).sort(sortDone);
+    const hgroups = groupItems(house).sort(sortDone);
+    const sum = summary();
+    const inList = new Set(house.map((i) => i.household_id));
+
+    page.innerHTML = `
+      <div class="cart-dash">
+        <div class="row">
+          <div class="cart-ico" aria-hidden="true">🛒${sum.toBuy ? `<span class="badge">${sum.toBuy}</span>` : ''}</div>
+          <div class="grow">
+            <div class="cart-big">${sum.total ? (sum.toBuy ? `仲要買 <b>${sum.toBuy}</b> 樣` : '全部買齊 🎉') : '購物車係空嘅'}</div>
+            <div class="small muted">${sum.total ? `已買 ${sum.bought} / ${sum.total}` : ''}${sum.atHome ? ` · 屋企有 ${sum.atHome} 樣` : ''}${sum.shared ? ` · ${sum.shared} 樣材料幾款餸共用，已經合併` : ''}</div>
+          </div>
+          ${all.length ? '<button class="btn-small" id="share">分享</button>' : ''}
+        </div>
+        <div class="progress"><i style="width:${sum.total ? (sum.bought / sum.total) * 100 : 0}%"></i></div>
+        ${sum.dishes.length ? `<div class="cart-dishes"><span class="small muted">今餐有：</span>${sum.dishes.map((d) => `<span class="dish-chip">${esc(d.name)}<button class="x" data-rmdish="${esc(d.id)}" aria-label="由清單移除 ${esc(d.name)}">✕</button></span>`).join('')}</div>` : ''}
+      </div>
+      <div class="add-row"><input id="manual" placeholder="自己加一樣嘢…" maxlength="30" enterkeyhint="done"><button class="btn-primary" id="add-manual">加</button></div>
+      <div class="chips"><button class="chip ${mergeOn() ? 'on' : ''}" id="merge">合併相同材料</button>
+        ${ui.edit ? '<button class="chip" id="clear-done">清除已買</button><button class="chip danger" id="clear-all">清空清單</button>' : ''}</div>
+
+      <section class="list-section">
+        <div class="row"><h2>材料</h2><span class="muted small">${groups.length} 樣</span></div>
+        ${groups.length ? `<ul class="checklist" id="food">${groups.map(rowHTML).join('')}</ul>` : `<div class="empty" style="padding:24px">去「今晚食乜餸」揀餸，或者喺主頁抽一抽，材料會自動加入呢度</div>`}
+        <div class="hint">🔗 = 幾款餸都用到，數量已經加埋。屋企已經有嘅，可以先撳「屋企有」剔走。</div>
+      </section>
+
+      ${sgroups.length ? `<section class="list-section">
+        <div class="row"><h2>調味料</h2><span class="muted small">多數屋企已經有，冇先買</span></div>
+        <ul class="checklist" id="seas">${sgroups.map(rowHTML).join('')}</ul>
+      </section>` : ''}
+
+      <section class="list-section" style="margin-bottom:40px">
+        <div class="row"><h2>日用品加購</h2><span class="muted small">${ui.edit ? '撳一下改名、換相或者刪除' : '撳一下加入清單 · 撳「編輯」可以改名換相'}</span></div>
+        ${hgroups.length ? `<ul class="checklist" id="house">${hgroups.map(rowHTML).join('')}</ul>` : ''}
+        <div class="house-chips" id="hchips">
+          ${store.householdItems().map((h) => `<button class="house-chip ${inList.has(h.id) ? 'in' : ''} ${ui.edit ? 'editing' : ''}" data-h="${esc(h.id)}"><span class="e">${h.photo ? `<img src="${esc(h.photo)}" alt="">` : esc(h.emoji || '🧴')}</span>${esc(h.name)}${ui.edit ? '<span class="pen" aria-hidden="true">✏️</span>' : ''}</button>`).join('')}
+        </div>
+        <div class="add-row"><input id="hnew" placeholder="加自己嘅日用品，例如 漱口水" maxlength="20" enterkeyhint="done"><button id="hadd">＋ 新增</button></div>
+      </section>`;
+    wire(all);
+  };
+
+  const wire = (all) => {
+    const byId = new Map(all.map((i) => [i.id, i]));
+    page.querySelectorAll('.checklist').forEach((ul) => {
+      ul.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const ids = btn.closest('li').dataset.ids.split(',');
+        const items = ids.map((id) => byId.get(id)).filter(Boolean);
+        if (btn.dataset.act === 'check') {
+          const to = !items.every((i) => i.checked);
+          for (const i of items) await store.updateItem(i.id, { checked: to, at_home: to ? false : i.at_home });
+        } else if (btn.dataset.act === 'home') {
+          const to = !items.every((i) => i.at_home);
+          for (const i of items) await store.updateItem(i.id, { at_home: to, checked: false });
+        } else if (btn.dataset.act === 'del') {
+          for (const i of items) await store.removeItem(i.id);
+        }
+      });
+      ul.addEventListener('change', async (e) => {
+        const inp = e.target.closest('input[data-f]');
+        if (!inp) return;
+        const ids = inp.closest('li').dataset.ids.split(',');
+        const f = inp.dataset.f;
+        const v = f === 'qty' ? (inp.value === '' ? '' : Number(inp.value)) : inp.value.trim();
+        if (f === 'name' && !v) { toast('名稱唔可以留空'); draw(); return; }
+        for (const id of ids) await store.updateItem(id, { [f]: v });
+      });
+    });
+
+    const addManual = async () => {
+      const inp = $('#manual', page);
+      const name = inp.value.trim();
+      if (!name) return;
+      await store.addManualItem(name);
+      setTimeout(() => $('#manual', page)?.focus(), 0);
+    };
+    $('#add-manual', page).onclick = addManual;
+    $('#manual', page).onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addManual(); } };
+    $('#merge', page).onclick = () => { setMerge(!mergeOn()); draw(); };
+    page.querySelectorAll('[data-rmdish]').forEach((b) => (b.onclick = async () => {
+      const id = b.dataset.rmdish;
+      const name = store.listItems().find((i) => i.dish_id === id)?.dish_name || '';
+      if (await confirmSheet(`由清單移除「${name}」嘅材料？`, '移除')) await store.clearItems((i) => i.dish_id === id);
+    }));
+
+    const cd = $('#clear-done', page);
+    if (cd) cd.onclick = async () => { await store.clearItems((i) => i.checked || i.at_home); toast('已清除已買同屋企有'); };
+    const ca = $('#clear-all', page);
+    if (ca) ca.onclick = async () => { if (await confirmSheet('清空成張清單？', '清空')) await store.clearItems(() => true); };
+
+    $('#hchips', page).addEventListener('click', async (e) => {
+      const chip = e.target.closest('[data-h]');
+      if (!chip) return;
+      const h = store.householdItems().find((x) => x.id === chip.dataset.h);
+      if (!h) return;
+      if (ui.edit) { editHousehold(h); return; }
+      const existing = store.listItems().find((i) => i.source === 'household' && i.household_id === h.id);
+      if (existing) await store.removeItem(existing.id);
+      else await store.addHouseholdToList(h);
+    });
+    const addHouse = async () => {
+      const inp = $('#hnew', page);
+      const name = inp.value.trim();
+      if (!name) return;
+      let h = store.householdItems().find((x) => x.name === name);
+      if (!h) h = await store.saveHousehold({ name, emoji: '🧴' });
+      await store.addHouseholdToList(h);
+      toast(`已加「${name}」`);
+    };
+    $('#hadd', page).onclick = addHouse;
+    $('#hnew', page).onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addHouse(); } };
+
+    const share = $('#share', page);
+    if (share) share.onclick = async () => {
+      const lines = groupItems(store.listItems().filter((i) => !i.at_home)).map((g) => `${g.checked ? '☑' : '☐'} ${g.name} ${g.qtyText}`.trim());
+      const text = '🛒 購買清單\n' + lines.join('\n');
+      try {
+        if (navigator.share) await navigator.share({ text });
+        else { await navigator.clipboard.writeText(text); toast('已複製，可以貼去 WhatsApp'); }
+      } catch { /* user cancelled */ }
+    };
+  };
+
+  $('#edit', app).onclick = (e) => { ui.edit = !ui.edit; e.target.textContent = ui.edit ? '完成' : '編輯'; draw(); };
+  draw();
+  return { refresh: draw };
+}
