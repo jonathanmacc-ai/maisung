@@ -1,16 +1,16 @@
-# 買餸 app: UI redesign handoff (for Codex) — describes v31
+# 買餸 app: UI redesign handoff (for Codex) — describes v32
 
 You are redesigning the **look** of an existing, working PWA. Logic, data and sync already work and friends use it. Change how it looks and feels, not what it does.
 
 - Repo: `github.com/jonathanmacc-ai/maisung` (private).
 - Live: **https://maisungapp.pages.dev** (Cloudflare Pages, deploys `main` automatically on every push). The old https://maisung.netlify.app is paused on v20; ignore it.
-- Current version: **`v31/`** (the folder named in `wrangler.toml` → `directory`). Owner: Jonathan Mak (Cantonese and English).
+- Current version: **`v32/`** (the folder named in `wrangler.toml` → `directory`). Owner: Jonathan Mak (Cantonese and English).
 - Users: about 20 to 30 friends, almost all on **iPhone Safari, installed with "Add to Home Screen"**.
 
 ## 1. Hard rules
 
-1. **Never edit an existing version folder.** Copy `v31/` to the next free number (`v32/`) and work only there. (`v29/` exists only on branch `preview-photos`: built-in item photos awaiting the owner's OK.)
-2. When done, point the app at your folder: change `directory = "./v32"` in `wrangler.toml` **and** `publish = "v32"` in `netlify.toml`. Bump `VERSION` in your folder's `sw.js` (`maisung-v32.0.0`) and `APP_VERSION` in `js/config.js` (`32.0.0`). Keep the `_headers` file in the folder (it stops `sw.js` being cached).
+1. **Never edit an existing version folder.** Copy `v32/` to the next free number (`v33/`) and work only there. (`v29/` exists only on branch `preview-photos`: built-in item photos awaiting the owner's OK.)
+2. When done, point the app at your folder: change `directory = "./v33"` in `wrangler.toml` **and** `publish = "v33"` in `netlify.toml`. Bump `VERSION` in your folder's `sw.js` (`maisung-v33.0.0`) and `APP_VERSION` in `js/config.js` (`33.0.0`). Keep the `_headers` file in the folder (it stops `sw.js` being cached).
 3. **No build step.** Plain HTML, CSS and ES modules. No npm, bundler, framework or CDN UI kit. Cloudflare runs `sh pages-build.sh`, which only copies the version folder.
 4. **Zero running cost.** Free tiers only. No paid fonts or services.
 5. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the names in section 5.
@@ -43,7 +43,7 @@ You are redesigning the **look** of an existing, working PWA. Logic, data and sy
 - `.pick-item` and draggable rows must not get `touch-action: none` (that breaks scrolling).
 - Avoid heavy effects (big blurs, many shadows, 3D): it runs on older iPhones.
 
-## 5. File map (v31)
+## 5. File map (v32)
 
 | File | What it is | Redesign? |
 |---|---|---|
@@ -95,7 +95,7 @@ Hooks: `#q`, `#cols`, `[data-id]`, `#add`; sheet `#ithumb`, `#iphoto`, `#irm`, `
 - 自己加一樣嘢… + 加 (`#manual`, `#add-manual`), chip 合併相同材料 (`#merge`); in 編輯 mode also 清空已選 (`#clear-done`) and 清空清單 (`#clear-all`).
 - **One list `ul#cart`** grouped 材料 → 調味料 → 生活用品 → 飲品同零食 with small `li.grp-head` labels. Each row `li[data-ids][data-grp]`: checkbox `[data-act=check]` (bought), name `.nm`, from-dish line (🔗 when several dishes share it), `.qty-btn` (grey 數量 when empty), 屋企有 pill `[data-act=home]` (same size both states, ✓ inside). Row states `.done`, `.athome`. Ticked rows never move.
 - Row gestures: **swipe left** reveals red 🗑 刪除 on the right (keep swiping to delete, or stop and tap it; `.undo-bar` 復原); **swipe right** reveals green ✓ 入籃 and ticks it; **long-press then drag** reorders inside its group. 編輯 mode = rename inline (`input[data-f=name]`) only.
-- 數量 pop-up next to the row (`.qty-pop-wrap`, `.wheel-pop`): left `.wheel[data-w=n]` numbers (1, 5, 10 … 100), right `.wheel[data-w=u]` units (e.g. 廁紙 卷 / pack, drinks 罐 / 成 pack), `.wheel-band`, `#wclear` 清除, `#wtype` ✏️ 自己打 (small pop `#rqty`, `#rsave`), `#wok` 確定. **Long-press anywhere on the wheels and slide left/right to fine-tune** (`.wheel.fine`, `.wheels.fine-on`; ±1, ±0.25 茶匙/湯匙/杯, ±0.5 斤/碗, ±0.1 kg/L, ±10 g/ml).
+- 數量 pop-up next to the row (`.qty-pop-wrap`, `.wheel-pop`): left `.wheel[data-w=n]` numbers (1, 5, 10 … 100), right `.wheel[data-w=u]` units (e.g. 廁紙 卷 / pack, drinks 罐 / 成 pack), `.wheel-band`, `#wclear` 清除, `#wtype` ✏️ 自己打 (small pop `#rqty`, `#rsave`), `#wok` 確定. Wheel pop-ups are up to 360 px wide and the wheels reach the pop-up's edges with no gap, so scrolling works 1–2 cm either side of the number. **Long-press anywhere on the wheels and slide left/right to fine-tune** (`.wheel.fine`, `.wheels.fine-on`; ±1, ±0.25 茶匙/湯匙/杯, ±0.5 斤/碗, ±0.1 kg/L, ±10 g/ml).
 - Below the list: 生活用品 and 飲品同零食 chip sections (`[data-h]` chips, `input[data-addon]`, `[data-addbtn]`, ＋ 新增). Tap a chip adds it; long-press (or tap in 編輯 mode) opens its editor sheet (`#hthumb`, `#hphoto`, `#hrm`, `#hname`, `#hemoji`, `#herr`, `#hsave`, `#hdel`).
 - 分享 sheet: `.share-opt` 文字 / 圖片 / PDF, `#share-go`, `#share-ready`. Picture and tickable PDF are drawn in `js/share.js`; **the owner will supply a Codex template for this page**: keep text on the canvas and PDF check boxes at the row positions.
 Other hooks: `#edit`, `#list-page`, `#share`, `[data-rmdish]`, `.swd` (`.swd-left`, `.swd-open`, `.swd-far`), `li.sw-left`, `li.sw-right`, `li.sw-open`, `li.sw-far`.
@@ -109,7 +109,7 @@ Hooks: `#pf`, `#av-preview`, `#avs` / `[data-av]`, `#upload`, `#dn`, `#un`, `#pf
 
 ## 7. How to test
 
-- Local: `cd v32 && python3 -m http.server 8080`, open http://localhost:8080. For UI-only testing, blank `SUPABASE_URL` in a scratch copy (not committed) and use 本機試用模式.
+- Local: `cd v33 && python3 -m http.server 8080`, open http://localhost:8080. For UI-only testing, blank `SUPABASE_URL` in a scratch copy (not committed) and use 本機試用模式.
 - To check the service worker the way Cloudflare behaves, serve with a server that 308-redirects `/index.html` to `/`, then open, reload twice, and open offline.
 - Check 390 × 844 and 375 × 667, every theme (incl. dark `sumi`).
 - Walk through: dish → rate → 人數 → 加入購買清單; create a dish (tap and long-press drag ingredients); in 購買清單 tick, 屋企有, swipe left/right, long-press drag, 數量 wheel and fine-tune, save / long-press / tap a 組合, 結帳, swipe 上次買咗; home 攪珠 with and without the tilt switch; switch themes.

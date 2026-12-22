@@ -4,4 +4,4 @@ name = "maisung"
 compatibility_date = "2026-12-01"
 
 [assets]
-directory = "./v31"
+directory = "./v32"
