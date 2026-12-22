@@ -1,16 +1,16 @@
-# 買餸 app: UI redesign handoff (for Codex) — describes v28
+# 買餸 app: UI redesign handoff (for Codex) — describes v30
 
 You are redesigning the **look** of an existing, working PWA. Logic, data and sync already work and friends use it. Change how it looks and feels, not what it does.
 
 - Repo: `github.com/jonathanmacc-ai/maisung` (private).
 - Live: **https://maisungapp.pages.dev** (Cloudflare Pages, deploys `main` automatically on every push). The old https://maisung.netlify.app is paused on v20; ignore it.
-- Current version: **`v28/`** (the folder named in `wrangler.toml` → `directory`). Owner: Jonathan Mak (Cantonese and English).
+- Current version: **`v30/`** (the folder named in `wrangler.toml` → `directory`). Owner: Jonathan Mak (Cantonese and English).
 - Users: about 20 to 30 friends, almost all on **iPhone Safari, installed with "Add to Home Screen"**.
 
 ## 1. Hard rules
 
-1. **Never edit an existing version folder.** Copy `v28/` to the next free number (`v29/`) and work only there.
-2. When done, point the app at your folder: change `directory = "./v29"` in `wrangler.toml` **and** `publish = "v29"` in `netlify.toml`. Bump `VERSION` in your folder's `sw.js` (`maisung-v29.0.0`) and `APP_VERSION` in `js/config.js` (`29.0.0`). Keep the `_headers` file in the folder (it stops `sw.js` being cached).
+1. **Never edit an existing version folder.** Copy `v30/` to the next free number (`v31/`) and work only there. (`v29/` exists only on branch `preview-photos`: built-in item photos awaiting the owner's OK.)
+2. When done, point the app at your folder: change `directory = "./v31"` in `wrangler.toml` **and** `publish = "v31"` in `netlify.toml`. Bump `VERSION` in your folder's `sw.js` (`maisung-v31.0.0`) and `APP_VERSION` in `js/config.js` (`31.0.0`). Keep the `_headers` file in the folder (it stops `sw.js` being cached).
 3. **No build step.** Plain HTML, CSS and ES modules. No npm, bundler, framework or CDN UI kit. Cloudflare runs `sh pages-build.sh`, which only copies the version folder.
 4. **Zero running cost.** Free tiers only. No paid fonts or services.
 5. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the names in section 5.
@@ -43,7 +43,7 @@ You are redesigning the **look** of an existing, working PWA. Logic, data and sy
 - `.pick-item` and draggable rows must not get `touch-action: none` (that breaks scrolling).
 - Avoid heavy effects (big blurs, many shadows, 3D): it runs on older iPhones.
 
-## 5. File map (v28)
+## 5. File map (v30)
 
 | File | What it is | Redesign? |
 |---|---|---|
@@ -91,7 +91,7 @@ Hooks: `#q`, `#cols`, `[data-id]`, `#add`; sheet `#ithumb`, `#iphoto`, `#irm`, `
 - Dashboard card: 🛒 with badge, 仲要買 N 樣, 已買 x / y, progress bar, 今餐有： dish chips with ✕, 分享.
 - `#checkout` 結帳（已剔 N 樣） (filled green `.all` when all ticked; confirm) saves ticked items as the last trip and empties the list, staying on the page.
 - `details.last-trip` 🧾 上次買咗 (date, count, items, `#rebuy` 全部再加入清單). **Swipe left on its header deletes the whole record; swipe left on one of its rows deletes that item**; both show red 🗑 刪除 and a 復原 bar. Only one trip is kept.
-- `.presets` 🧺 我嘅組合: tap a `[data-preset]` chip adds the whole set; **long-press shows what's inside** in a sheet (`.preset-peek` list, `#peek-add` 全部加入清單); in 編輯 mode each chip shows ✏️ and opens the 組合 editor (`#pe-name`, `.preset-edit` rows with `[data-pe-rm]` ✕, add chips `[data-pe-list]` from the list and `[data-pe-h]` add-ons, typed `#pe-new` / `#pe-add`, `#pe-err`, `#pe-save`, `#pe-del` 刪除呢個組合). `#save-preset` saves the current list (sheet `#pname`, `#psave`, `#perr`).
+- `.presets` 🧺 我嘅組合: tap a `[data-preset]` chip adds the whole set; **long-press shows what's inside** in a sheet (`.preset-peek` list, `#peek-add` 全部加入清單); in 編輯 mode each chip shows ✕ and tapping deletes it (confirm). Editing a 組合: long-press → sheet → `#peek-edit` ✏️ 編輯; the list page then shows `.preset-editing` (`#pe-name`, `.preset-edit` rows with `[data-pe-rm]` ✕, typed `#pe-new` / `#pe-add`, `#pe-err`, `#pe-cancel` 取消, `#pe-done` 完成) and a text-only picker `.pe-pick` (search `#pe-q`; `.pe-chip[data-pe-i]` for every 材料庫 item, `.pe-chip[data-pe-hh]` for add-ons; `.on` when in the 組合) that toggles items in the 組合, not the shopping list; `#edit` is hidden meanwhile. `#save-preset` saves the current list (sheet `#pname`, `#psave`, `#perr`).
 - 自己加一樣嘢… + 加 (`#manual`, `#add-manual`), chip 合併相同材料 (`#merge`); in 編輯 mode also 清空已選 (`#clear-done`) and 清空清單 (`#clear-all`).
 - **One list `ul#cart`** grouped 材料 → 調味料 → 生活用品 → 飲品同零食 with small `li.grp-head` labels. Each row `li[data-ids][data-grp]`: checkbox `[data-act=check]` (bought), name `.nm`, from-dish line (🔗 when several dishes share it), `.qty-btn` (grey 數量 when empty), 屋企有 pill `[data-act=home]` (same size both states, ✓ inside). Row states `.done`, `.athome`. Ticked rows never move.
 - Row gestures: **swipe left** reveals red 🗑 刪除 on the right (keep swiping to delete, or stop and tap it; `.undo-bar` 復原); **swipe right** reveals green ✓ 入籃 and ticks it; **long-press then drag** reorders inside its group. 編輯 mode = rename inline (`input[data-f=name]`) only.
@@ -109,7 +109,7 @@ Hooks: `#pf`, `#av-preview`, `#avs` / `[data-av]`, `#upload`, `#dn`, `#un`, `#pf
 
 ## 7. How to test
 
-- Local: `cd v29 && python3 -m http.server 8080`, open http://localhost:8080. For UI-only testing, blank `SUPABASE_URL` in a scratch copy (not committed) and use 本機試用模式.
+- Local: `cd v31 && python3 -m http.server 8080`, open http://localhost:8080. For UI-only testing, blank `SUPABASE_URL` in a scratch copy (not committed) and use 本機試用模式.
 - To check the service worker the way Cloudflare behaves, serve with a server that 308-redirects `/index.html` to `/`, then open, reload twice, and open offline.
 - Check 390 × 844 and 375 × 667, every theme (incl. dark `sumi`).
 - Walk through: dish → rate → 人數 → 加入購買清單; create a dish (tap and long-press drag ingredients); in 購買清單 tick, 屋企有, swipe left/right, long-press drag, 數量 wheel and fine-tune, save / long-press / tap a 組合, 結帳, swipe 上次買咗; home 攪珠 with and without the tilt switch; switch themes.

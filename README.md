@@ -1,7 +1,7 @@
 # 買餸 · 今晚食乜餸
 
 Each version lives in its own folder (`v1/`, `v2/`, …) and earlier folders are never edited.
-Netlify publishes the folder named in `netlify.toml` (currently `v28`).
+Netlify publishes the folder named in `netlify.toml` (currently `v30`).
 
 - `v1/` first build, local trial mode only
 - `v1-preview/` phone preview copy of v1 (skips login)
@@ -32,3 +32,5 @@ Netlify publishes the folder named in `netlify.toml` (currently `v28`).
 - `v26/` long-press a 組合 to see what is inside
 - `v27/` swipe left to delete the last-trip record or one of its items
 - `v28/` edit a 組合 (pencil in 編輯 mode)
+- `v29/` (branch preview-photos only) built-in item photos preview
+- `v30/` long-press a 組合 → 編輯 on the list page; 編輯 mode shows ✕ only

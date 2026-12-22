@@ -1,0 +1,88 @@
+/*
+ * Theme tokens. Every colour, font, radius and press effect in app.css
+ * comes from these variables, so a new theme is just a new block here.
+ * Themes: washi (和紙, default), sumi (墨, dark), matcha (抹茶), sakura (櫻).
+ */
+:root,
+[data-theme="washi"] {
+  --bg: #f6f3ee;
+  --surface: #fffdf9;
+  --surface-2: #efebe4;
+  --text: #2b2926;
+  --muted: #8a847b;
+  --line: #e2ddd4;
+  --accent: #b5493a;        /* 朱色 vermilion */
+  --accent-ink: #ffffff;
+  --accent-soft: #f3e1dc;
+  --ok: #5d7f5a;
+  --ok-soft: #e3ebdf;
+  --star: #c9962b;
+  --tile-seasoning: #efe6d6;
+  --tile-ingredient: #e2eadc;
+  --tile-household: #e3e6ee;
+
+  --font: -apple-system, "Hiragino Sans", "PingFang HK", "Noto Sans HK", "Microsoft JhengHei", sans-serif;
+  --font-title: "Hiragino Mincho ProN", "Songti TC", "Noto Serif HK", serif;
+  --fs-base: 16px;
+
+  --radius: 14px;           /* cards */
+  --radius-btn: 10px;       /* button shape: 0 = square, 999px = pill */
+  --radius-chip: 999px;
+  --shadow: 0 1px 2px rgba(60, 50, 40, .06), 0 2px 10px rgba(60, 50, 40, .05);
+
+  --press-scale: .97;       /* button interaction */
+  --press-duration: 120ms;
+
+  --gap: 12px;
+  --pad: 16px;
+}
+
+[data-theme="sumi"] {
+  --bg: #1d1c1a;
+  --surface: #262522;
+  --surface-2: #302e2a;
+  --text: #ece8e1;
+  --muted: #9c968c;
+  --line: #3a3834;
+  --accent: #d9735f;
+  --accent-ink: #1d1c1a;
+  --accent-soft: #3d2b26;
+  --ok: #8fb38a;
+  --ok-soft: #2b3529;
+  --star: #e0b354;
+  --tile-seasoning: #3a342a;
+  --tile-ingredient: #2f3a2c;
+  --tile-household: #2e323b;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+
+[data-theme="matcha"] {
+  --bg: #f1f3ec;
+  --surface: #fbfcf8;
+  --surface-2: #e5eadc;
+  --text: #2a3127;
+  --muted: #7d8676;
+  --line: #d8dfcd;
+  --accent: #5f7d3c;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0e9d2;
+  --radius-btn: 999px;
+  --radius: 20px;
+  --press-scale: .94;
+}
+
+[data-theme="sakura"] {
+  --bg: #fbf4f4;
+  --surface: #fffafa;
+  --surface-2: #f3e6e7;
+  --text: #3a2c2e;
+  --muted: #957f82;
+  --line: #ecdadc;
+  --accent: #c0637a;
+  --accent-ink: #ffffff;
+  --accent-soft: #f6dfe4;
+  --font-title: var(--font);
+  --radius-btn: 4px;
+  --radius: 6px;
+  --press-scale: 1;
+}
