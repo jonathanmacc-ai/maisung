@@ -1,16 +1,16 @@
-# 買餸 app: UI redesign handoff (for Codex) — describes v30
+# 買餸 app: UI redesign handoff (for Codex) — describes v31
 
 You are redesigning the **look** of an existing, working PWA. Logic, data and sync already work and friends use it. Change how it looks and feels, not what it does.
 
 - Repo: `github.com/jonathanmacc-ai/maisung` (private).
 - Live: **https://maisungapp.pages.dev** (Cloudflare Pages, deploys `main` automatically on every push). The old https://maisung.netlify.app is paused on v20; ignore it.
-- Current version: **`v30/`** (the folder named in `wrangler.toml` → `directory`). Owner: Jonathan Mak (Cantonese and English).
+- Current version: **`v31/`** (the folder named in `wrangler.toml` → `directory`). Owner: Jonathan Mak (Cantonese and English).
 - Users: about 20 to 30 friends, almost all on **iPhone Safari, installed with "Add to Home Screen"**.
 
 ## 1. Hard rules
 
-1. **Never edit an existing version folder.** Copy `v30/` to the next free number (`v31/`) and work only there. (`v29/` exists only on branch `preview-photos`: built-in item photos awaiting the owner's OK.)
-2. When done, point the app at your folder: change `directory = "./v31"` in `wrangler.toml` **and** `publish = "v31"` in `netlify.toml`. Bump `VERSION` in your folder's `sw.js` (`maisung-v31.0.0`) and `APP_VERSION` in `js/config.js` (`31.0.0`). Keep the `_headers` file in the folder (it stops `sw.js` being cached).
+1. **Never edit an existing version folder.** Copy `v31/` to the next free number (`v32/`) and work only there. (`v29/` exists only on branch `preview-photos`: built-in item photos awaiting the owner's OK.)
+2. When done, point the app at your folder: change `directory = "./v32"` in `wrangler.toml` **and** `publish = "v32"` in `netlify.toml`. Bump `VERSION` in your folder's `sw.js` (`maisung-v32.0.0`) and `APP_VERSION` in `js/config.js` (`32.0.0`). Keep the `_headers` file in the folder (it stops `sw.js` being cached).
 3. **No build step.** Plain HTML, CSS and ES modules. No npm, bundler, framework or CDN UI kit. Cloudflare runs `sh pages-build.sh`, which only copies the version folder.
 4. **Zero running cost.** Free tiers only. No paid fonts or services.
 5. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the names in section 5.
@@ -43,7 +43,7 @@ You are redesigning the **look** of an existing, working PWA. Logic, data and sy
 - `.pick-item` and draggable rows must not get `touch-action: none` (that breaks scrolling).
 - Avoid heavy effects (big blurs, many shadows, 3D): it runs on older iPhones.
 
-## 5. File map (v30)
+## 5. File map (v31)
 
 | File | What it is | Redesign? |
 |---|---|---|
@@ -84,7 +84,7 @@ Hooks: `#rate` / `[data-r]`, `#servings-pick`, `#skip`, `#add`.
 **5. 新增 / 編輯菜式** (`renderDishEditor`). 菜名; 類別 chips 雞 鴨 鵝 豬 牛 羊 其他肉 魚 海鮮 菜 蛋 豆腐 湯 飯麵 甜品 其他; 國家／地區; 預設人數 (slot wheel); 材料 drop zone (將材料拖嚟呢度), ＋ 加材料 picker sheet (材料 / 調味料 tabs, search, grid; tap or long-press drag); 做法; 相片; 刪除呢個菜式; sticky 儲存 (disabled until 菜名, 類別, 國家／地區; hint 要填：…).
 Hooks: `#dish-form`, `#name`, `[data-cat]`, `#region`, `#regions`, `#servings`, `#open-picker`, `#drop` (`.over`), `.edit-line[data-i]`, `input[data-f=qty|unit]`, `[data-rm]`, `#method`, `#photo`, `#rm-photo`, `#thumb`, `#del`, `#save`, `#why`, `#dish-err`; picker `[data-t]`, `#pq`, `#pgrid`, `.pick-item[data-ing]` (`.added`), `.drag-ghost`.
 
-**6. 材料庫** (`views/library.js`). Two columns 調味料 and 材料 with counts, search, ＋ 新增; tap an item for the edit sheet (相片, 名稱, 分類, 圖示, 儲存, 刪除).
+**6. 材料庫** (`views/library.js`). Two columns 調味料 and 材料 with counts, search, ＋ 新增; **tap an item adds one to the shopping list (again = one more), a `.lib-badge` at its top right shows the number + unit on the list (`.lib-item.in`); long-press opens the edit sheet. The unit added is the buying unit from `buyUnitFor()` in `js/units.js` (糖 包, 豉油 支, 醬 樽)** (相片, 名稱, 分類, 圖示, 儲存, 刪除).
 Hooks: `#q`, `#cols`, `[data-id]`, `#add`; sheet `#ithumb`, `#iphoto`, `#irm`, `#iname`, `[data-k]`, `#iemoji`, `#ierr`, `#isave`, `#idel`.
 
 **7. 購買清單** (`views/list.js`). Top to bottom:
@@ -109,7 +109,7 @@ Hooks: `#pf`, `#av-preview`, `#avs` / `[data-av]`, `#upload`, `#dn`, `#un`, `#pf
 
 ## 7. How to test
 
-- Local: `cd v31 && python3 -m http.server 8080`, open http://localhost:8080. For UI-only testing, blank `SUPABASE_URL` in a scratch copy (not committed) and use 本機試用模式.
+- Local: `cd v32 && python3 -m http.server 8080`, open http://localhost:8080. For UI-only testing, blank `SUPABASE_URL` in a scratch copy (not committed) and use 本機試用模式.
 - To check the service worker the way Cloudflare behaves, serve with a server that 308-redirects `/index.html` to `/`, then open, reload twice, and open offline.
 - Check 390 × 844 and 375 × 667, every theme (incl. dark `sumi`).
 - Walk through: dish → rate → 人數 → 加入購買清單; create a dish (tap and long-press drag ingredients); in 購買清單 tick, 屋企有, swipe left/right, long-press drag, 數量 wheel and fine-tune, save / long-press / tap a 組合, 結帳, swipe 上次買咗; home 攪珠 with and without the tilt switch; switch themes.
