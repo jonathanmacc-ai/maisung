@@ -1,7 +1,7 @@
 # 買餸 · 今晚食乜餸
 
 Each version lives in its own folder (`v1/`, `v2/`, …) and earlier folders are never edited.
-Netlify publishes the folder named in `netlify.toml` (currently `v25`).
+Netlify publishes the folder named in `netlify.toml` (currently `v26`).
 
 - `v1/` first build, local trial mode only
 - `v1-preview/` phone preview copy of v1 (skips login)
@@ -29,3 +29,4 @@ Netlify publishes the folder named in `netlify.toml` (currently `v25`).
 - `v23/` v22 without the Google sign-in button (email only)
 - `v24/` fixes iPhone "Response served by service worker has redirections" on Cloudflare Pages
 - `v25/` quantity fine-tune long-press works anywhere on the wheels, not only on the number
+- `v26/` long-press a 組合 to see what is inside

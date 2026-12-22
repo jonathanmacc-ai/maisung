@@ -3,12 +3,12 @@
 You are redesigning the **look** of an existing, working PWA. The logic, data and sync already work and are in use. Change how it looks and feels; do not change what it does.
 
 - Repo: `github.com/jonathanmacc-ai/maisung` (private). Live site: https://maisungapp.pages.dev (Cloudflare Pages, auto-deploys main; Netlify paused on v20)
-- Current version: `v25/` (always check `netlify.toml` for the newest). Owner: Jonathan Mak (Cantonese and English).
+- Current version: `v26/` (always check `netlify.toml` for the newest). Owner: Jonathan Mak (Cantonese and English).
 - Users: about 20 to 30 friends, almost all on **iPhone, Safari, installed via "Add to Home Screen"**.
 
 ## 1. Hard rules
 
-1. **Never edit an existing version folder.** Copy the newest folder (the one `netlify.toml` publishes, now `v25/`) to the next free number (`v26/`) and work only there. When done, point `publish` in `netlify.toml` to your folder, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v26.0.0`) and `APP_VERSION` in `js/config.js`.
+1. **Never edit an existing version folder.** Copy the newest folder (the one `netlify.toml` publishes, now `v26/`) to the next free number (`v27/`) and work only there. When done, point `publish` in `netlify.toml` to your folder, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v27.0.0`) and `APP_VERSION` in `js/config.js`.
 2. **No build step.** Plain HTML, CSS and ES modules served as static files. No npm, bundler, framework, or CDN UI kit. Netlify serves the folder as-is.
 3. **Zero running cost.** Free tiers only. No paid fonts or services.
 4. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the exact names in section 5.
@@ -36,7 +36,7 @@ You are redesigning the **look** of an existing, working PWA. The logic, data an
 
 Service worker rule (v24): never list `./index.html` in SHELL and never return a `redirected` response (Cloudflare Pages redirects /index.html to /, and iPhone Safari then refuses to open the app). Hosting: when you add a new version folder, change BOTH `publish` in `netlify.toml` and `[assets] directory` in `wrangler.toml` (Cloudflare Worker) to it, and copy `_headers` along with the folder. Cloudflare Pages (maisungapp.pages.dev) runs `sh pages-build.sh`, which copies the folder named in wrangler.toml into dist/.
 
-## 4. File map (v25)
+## 4. File map (v26)
 
 | File | What it is | Redesign? |
 |---|---|---|
