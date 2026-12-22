@@ -1,0 +1,90 @@
+# 買餸 app: UI redesign handoff (for Codex)
+
+You are redesigning the **look** of an existing, working PWA. The logic, data and sync already work and are in use. Change how it looks and feels; do not change what it does.
+
+- Repo: `github.com/jonathanmacc-ai/maisung` (private). Live site: https://maisung.netlify.app
+- Current version: `v3/`. Owner: Jonathan Mak (Cantonese and English).
+- Users: about 20 to 30 friends, almost all on **iPhone, Safari, installed via "Add to Home Screen"**.
+
+## 1. Hard rules
+
+1. **Never edit an existing version folder.** Copy `v3/` to `v4/` (or the next free number) and work only there. When done, change `publish = "v3"` to your folder in `netlify.toml`, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v4.0.0`) and `APP_VERSION` in `js/config.js`.
+2. **No build step.** Plain HTML, CSS and ES modules served as static files. No npm, bundler, framework, or CDN UI kit. Netlify serves the folder as-is.
+3. **Zero running cost.** Free tiers only. No paid fonts or services.
+4. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the exact names in section 5.
+5. **Don't touch the data layer**: `js/store.js`, `js/cloud.js`, `js/images.js`, `js/drag.js`, `js/config.js` (except APP_VERSION), `supabase/schema.sql`. If a new design truly needs a change there, list it in your summary instead of making it.
+6. **Keep every element id and `data-*` attribute** the views wire up (see section 6), or update the matching JS in the same view file. Breaking one silently breaks a feature.
+7. If you add or rename a file, add it to the `SHELL` list in `sw.js` so the app still opens offline.
+
+## 2. Style direction
+
+- **Japanese-style minimal**: calm, plenty of whitespace, soft paper-like backgrounds, one accent colour, thin lines, no clutter. First version is meant to be simple and plain.
+- **Themes are a core feature.** The owner wants users to pick colours, fonts, button shape and button press effect. Every colour, font, radius and press effect must come from CSS variables in `css/tokens.css`. No hard-coded colours in `app.css` (one known exception today: the red delete button in `.card-actions .act-del`; feel free to move it to a `--danger` token).
+- Current themes (keep them, restyle freely, add more if you like): `washi` 和紙 (default, off-white + vermilion), `sumi` 墨 (dark), `matcha` 抹茶 (round, green), `sakura` 櫻 (square, pink). The theme list for the settings screen lives in `js/seed.js` → `THEMES` (id, name, desc, colors for swatches).
+- Token names in use: `--bg --surface --surface-2 --text --muted --line --accent --accent-ink --accent-soft --ok --ok-soft --star --tile-seasoning --tile-ingredient --tile-household --font --font-title --fs-base --radius --radius-btn --radius-chip --shadow --press-scale --press-duration --gap --pad`. You may add tokens; define each one in every theme block (or in `:root`).
+- Ingredient pictures today are emoji on a tinted tile (`.tile-img.seasoning / .ingredient / .household`). The spec asks built-in item pictures to look consistent (similar contrast and style). Better consistent artwork is welcome if it is free, small and inlined (SVG) or shipped as files; users can also attach their own photo, which replaces the tile.
+
+## 3. iPhone / PWA constraints
+
+- Mobile first, 375 to 430 px wide. Must also look fine up to about 720 px.
+- Respect safe areas: `viewport-fit=cover` is on, so use `env(safe-area-inset-*)` on the top bar, bottom bars and floating button (already done in `app.css`; keep it).
+- Tap targets at least 44 px. Inputs at least 16 px font (smaller makes iOS zoom in).
+- Standalone mode has no browser back button: every sub-page needs a visible back control (`[data-back]`).
+- Dragging ingredients works by **long-press then drag** on touch, so `.pick-item` must keep `user-select: none`, `-webkit-touch-callout: none`, and must not get `touch-action: none` (that would break scrolling the picker).
+- Bottom sheets (`#sheet-root`) are used for pickers and small forms; keep them reachable by thumb.
+- Avoid heavy effects (big blurs, many shadows, 3D flips): it runs on older iPhones too.
+
+## 4. File map (v3)
+
+| File | What it is | Redesign? |
+|---|---|---|
+| `index.html` | Shell, meta tags, `#app`, `#sheet-root`, `#toast` | Yes, carefully |
+| `css/tokens.css` | Theme tokens per theme | **Yes, main work** |
+| `css/app.css` | All component styles | **Yes, main work** |
+| `js/ui.js` | Shared HTML helpers: top bar, item tile, dish image, avatar, bottom sheet, confirm sheet | Yes (markup only) |
+| `js/views/*.js` | Each screen builds HTML strings, then wires events by id / data attribute | Markup and classes yes; keep ids, data attributes and handlers |
+| `js/theme.js` | Applies `data-theme` on `<html>` | Light touch |
+| `js/seed.js` | Built-in ingredients (emoji), household items, categories, regions, avatars, theme list | Emoji/artwork and theme list only; **never change ids** |
+| `js/app.js` | Router, session, re-render on data change | No |
+| `js/store.js`, `js/cloud.js`, `js/images.js`, `js/drag.js` | Data, sync, photo compression, drag | **No** |
+| `icons/*`, `manifest.webmanifest` | App icon and install info | Yes (keep sizes: 180, 192, 512, maskable 512) |
+
+## 5. Screens (Cantonese labels to keep)
+
+Routes are hash based (`#/menu`, `#/dish/<id>` …). Screens:
+
+1. **登入 / 建立帳戶** (`views/auth.js`): tabs 登入 / 建立帳戶; fields 用戶名（唯一）, 顯示名稱, 電郵, 密碼; buttons 登入, 建立帳戶, 忘記密碼？, 用 Google 登入. Shows a "請確認電郵" card after sign-up. Also 設定新密碼 (reset password) screen.
+2. **主頁** (`views/home.js`): avatar (to 個人資料), name, sync status pill (已同步 / 同步緊… / 離線，稍後同步), gear (to 設定). **Three equal-size big tiles, left to right: 今晚食乜餸, 材料庫, 購買清單**, each with a small count line. No extra small shopping-list button. (Later, not now: a little "who is out shopping" scene with avatars.)
+3. **菜單** (`views/menu.js` → `renderMenu`): title 菜單; search 搵菜式…; sort 按名稱 / 按評分 / 最近新增; filter chips; grid of dish cards (photo or category emoji, name, category · region, stars). Each card has **改名** (pencil) and a **red trash** delete button (asks to confirm). Floating button ＋ 新增菜式.
+4. **菜式詳情** (`renderDish`): photo, name, tags, 我嘅評分 (5 tappable stars), 材料 card with 人數 stepper (唔揀 or N 人; quantities scale), 做法, button 加入購買清單. Top right 編輯.
+5. **新增菜式 / 編輯菜式** (`renderDishEditor`): 菜名, 類別 (魚 / 肉 / 菜 / 其他 + free text), 國家／地區, 預設人數, 材料 drop zone (將材料拖嚟呢度) with lines of name + 數量 + 單位 + remove, ＋ 加材料 opens picker sheet (tabs 材料 / 調味料, search, grid), 做法, 相片, 刪除呢個菜式, sticky 儲存 (disabled until required fields; hint 要填：…).
+6. **材料庫** (`views/library.js`): two columns **調味料** and **材料** with counts, search, ＋ 新增; tap an item to open the edit sheet (photo, 名稱, 分類, 圖示, 儲存, 刪除).
+7. **購買清單** (`views/list.js`): 已買 x / y + progress bar, 分享, 自己加一樣嘢… + 加, chip 合併相同材料, 編輯 / 完成 (edit mode shows qty/unit inputs, ✕, 清除已買, 清空清單). Section **材料**: checklist rows (checkbox = bought, name, from-dish line, qty, 屋企有 pill). Section **日用品加購** at the bottom: checklist rows plus chips for household items (洗手液, 沖涼液, 洗頭水, 護髮素, 廚房紙, 廁紙 …) and input to add your own (＋ 新增). Row states: normal, `.done` (bought), `.home` (already at home).
+8. **個人資料** (`views/profile.js`): big avatar, 揀頭像 grid, 上載自己張相, 顯示名稱, 用戶名, 儲存; 更改密碼 card with 儲存; 登出.
+9. **設定**: 主題 grid (theme cards with swatches), 同步 card, version line.
+10. Shared: top bar (back ‹, centred title, right action), bottom sheet, confirm sheet (取消 / 確定), toast.
+
+## 6. Hooks the JS depends on (keep these)
+
+Element ids and data attributes per view (search the view file before renaming anything):
+
+- auth: `#auth-form` (fields `username`, `display`, `email`, `password` by name/id), `#auth-err`, `#forgot`, `#google`, `#local`, `[data-tab]`, reset: `#pw`, `#np`, `#np2`, `#pw-err`
+- home: `#sync-pill` (replaced in place by `syncPill()`)
+- menu: `#q`, `#sort`, `#cats` / `[data-cat]`, `#grid`, `[data-rename]`, `[data-del]`, rename sheet `#rn`, `#rn-save`, `#rn-err`, `#rn-full`
+- dish: `#rate` / `[data-r]`, `[data-s]`, `#skip`, `#add`
+- editor: `#dish-form`, `#name`, `[data-cat]`, `#cat-other`, `#region`, `#servings`, `#open-picker`, `#drop`, `.edit-line[data-i]`, `input[data-f=qty|unit]`, `[data-rm]`, `#method`, `#photo`, `#rm-photo`, `#thumb`, `#del`, `#save`, `#why`, `#dish-err`; picker sheet `[data-t]`, `#pq`, `#pgrid`, `.pick-item[data-ing]`, class `added`
+- library: `#q`, `#cols`, `[data-id]`, `#add`; sheet `#ithumb`, `#iphoto`, `#irm`, `#iname`, `[data-k]`, `#iemoji`, `#ierr`, `#isave`, `#idel`
+- list: `#edit`, `#list-page`, `#share`, `#manual`, `#add-manual`, `#merge`, `#clear-done`, `#clear-all`, `#food`, `#house`, `li[data-ids]`, `[data-act=check|home|del]`, `input[data-f]`, `#hchips`, `[data-h]`, `[data-hdel]`, `#hnew`, `#hadd`
+- profile/settings: `#pf`, `#av-preview`, `#avs` / `[data-av]`, `#upload`, `#dn`, `#un`, `#pf-err`, `#pw`, `#np`, `#np2`, `#pw-err`, `#signout`, `[data-theme-id]`, `#sync`
+- shared: `[data-back]`, `[data-close]`, `[data-yes]`, `[data-no]`, `#sheet-root`, `#toast`, classes `.on`, `.hidden`, `.over` (drop zone highlight), `.drag-ghost`
+
+## 7. How to test
+
+- Run locally: `cd v4 && python3 -m http.server 8080`, open http://localhost:8080. With Supabase keys in `js/config.js` you need a real account; to test UI only, temporarily blank `SUPABASE_URL` in a scratch copy and use 本機試用模式 (don't commit that).
+- Check at 390 × 844 (iPhone 13/14/15) and 375 × 667 (iPhone SE), every theme, light and dark (`sumi`).
+- Walk through: open a dish, rate it, change 人數, 加入購買清單; create a dish (save stays disabled until 菜名, 類別, 國家／地區 are filled); add ingredients by tap and by long-press drag; tick items, 屋企有, add household items and a custom one; rename and delete a dish; switch themes.
+- No console errors. App still opens offline after one online load.
+
+## 8. Out of scope for this task
+
+Login/auth logic, sync, database, new features (online presence avatars, sound/music, recipe sharing, maps). Planned v-next features the design may leave room for: filter by star rating, sort by name A–Z / Z–A, filter by ingredient, filter by country (the 魚/肉/菜 filter chips will be removed from the 菜單 list).
