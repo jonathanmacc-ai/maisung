@@ -34,7 +34,7 @@ You are redesigning the **look** of an existing, working PWA. The logic, data an
 - Bottom sheets (`#sheet-root`) are used for pickers and small forms; keep them reachable by thumb.
 - Avoid heavy effects (big blurs, many shadows, 3D flips): it runs on older iPhones too.
 
-Hosting: when you add a new version folder, change BOTH `publish` in `netlify.toml` and `pages_build_output_dir` in `wrangler.toml` (Cloudflare Pages) to it, and copy `_headers` along with the folder.
+Hosting: when you add a new version folder, change BOTH `publish` in `netlify.toml` and `[assets] directory` in `wrangler.toml` (Cloudflare Worker) to it, and copy `_headers` along with the folder.
 
 ## 4. File map (v22)
 

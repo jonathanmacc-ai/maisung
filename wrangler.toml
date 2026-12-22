@@ -1,5 +1,8 @@
-# Cloudflare Pages reads this file on every Git deploy, so the dashboard never needs editing.
-# Each new version: change the folder below AND `publish` in netlify.toml to the newest vN.
+# Cloudflare Worker "maisung" serves the newest version folder as static files.
+# Workers Builds runs `npx wrangler deploy` on every push to main, so the dashboard never needs editing.
+# Each new version: change `directory` below AND `publish` in netlify.toml to the newest vN, and copy _headers along.
 name = "maisung"
-pages_build_output_dir = "./v22"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./v22"
