@@ -1,16 +1,16 @@
-# 買餸 app: UI redesign handoff (for Codex) — describes v32
+# 買餸 app: UI redesign handoff (for Codex) — describes v33
 
 You are redesigning the **look** of an existing, working PWA. Logic, data and sync already work and friends use it. Change how it looks and feels, not what it does.
 
 - Repo: `github.com/jonathanmacc-ai/maisung` (private).
 - Live: **https://maisungapp.pages.dev** (Cloudflare Pages, deploys `main` automatically on every push). The old https://maisung.netlify.app is paused on v20; ignore it.
-- Current version: **`v32/`** (the folder named in `wrangler.toml` → `directory`). Owner: Jonathan Mak (Cantonese and English).
+- Current version: **`v33/`** (the folder named in `wrangler.toml` → `directory`). Owner: Jonathan Mak (Cantonese and English).
 - Users: about 20 to 30 friends, almost all on **iPhone Safari, installed with "Add to Home Screen"**.
 
 ## 1. Hard rules
 
-1. **Never edit an existing version folder.** Copy `v32/` to the next free number (`v33/`) and work only there. (`v29/` exists only on branch `preview-photos`: built-in item photos awaiting the owner's OK.)
-2. When done, point the app at your folder: change `directory = "./v33"` in `wrangler.toml` **and** `publish = "v33"` in `netlify.toml`. Bump `VERSION` in your folder's `sw.js` (`maisung-v33.0.0`) and `APP_VERSION` in `js/config.js` (`33.0.0`). Keep the `_headers` file in the folder (it stops `sw.js` being cached).
+1. **Never edit an existing version folder.** Copy `v33/` to the next free number (`v34/`) and work only there. (`v29/` exists only on branch `preview-photos`: built-in item photos awaiting the owner's OK.)
+2. When done, point the app at your folder: change `directory = "./v34"` in `wrangler.toml` **and** `publish = "v34"` in `netlify.toml`. Bump `VERSION` in your folder's `sw.js` (`maisung-v34.0.0`) and `APP_VERSION` in `js/config.js` (`34.0.0`). Keep the `_headers` file in the folder (it stops `sw.js` being cached).
 3. **No build step.** Plain HTML, CSS and ES modules. No npm, bundler, framework or CDN UI kit. Cloudflare runs `sh pages-build.sh`, which only copies the version folder.
 4. **Zero running cost.** Free tiers only. No paid fonts or services.
 5. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the names in section 5.
@@ -24,7 +24,7 @@ You are redesigning the **look** of an existing, working PWA. Logic, data and sy
 - **Themes are a core feature.** Every colour, font, radius and press effect comes from CSS variables in `css/tokens.css`. Avoid hard-coded colours in `app.css` (known exceptions: the red delete colours `#d64535` / `#b8291b` on swipe-to-delete and `.act-del`; you may move them to a `--danger` token).
 - Themes: `washi` 和紙 (default, off-white + vermilion), `sumi` 墨 (dark), `matcha` 抹茶 (round, green), `sakura` 櫻 (square, pink). Theme list for the settings screen: `js/seed.js` → `THEMES`.
 - Tokens: `--bg --surface --surface-2 --text --muted --line --accent --accent-ink --accent-soft --ok --ok-soft --star --tile-seasoning --tile-ingredient --tile-household --font --font-title --fs-base --radius --radius-btn --radius-chip --shadow --press-scale --press-duration --gap --pad`. Define any new token in every theme.
-- Item pictures are emoji on a tinted tile (`.tile-img`). Consistent free artwork (inline SVG or small files) is welcome; a user photo replaces the tile.
+- Item pictures: built-in photos live in `item-photos/<item id>.jpg` (410 × 410 JPEG) and every id with a photo is listed in `ITEM_PHOTOS` in `js/itemphotos.js` (`photoOf(item)` = user photo, else built-in photo, else emoji on a tinted `.tile-img`). To add a picture: drop the file in `item-photos/` and add its id to that list. The service worker caches them on first view (not in SHELL). Items still on emoji: b-salt, b-sugar, b-rocksugar, b-whitepepper, b-blackpepper, b-cornstarch, b-chickenpowder, b-fivespice, b-sesame, and the v33 additions b-beefroll 肥牛卷, b-lambroll 羊肉卷, b-porkroll 豬肉卷, b-friedbeancurd 響鈴.
 
 ## 3. Owner's UX rules (important)
 
@@ -43,7 +43,7 @@ You are redesigning the **look** of an existing, working PWA. Logic, data and sy
 - `.pick-item` and draggable rows must not get `touch-action: none` (that breaks scrolling).
 - Avoid heavy effects (big blurs, many shadows, 3D): it runs on older iPhones.
 
-## 5. File map (v32)
+## 5. File map (v33)
 
 | File | What it is | Redesign? |
 |---|---|---|
@@ -109,7 +109,7 @@ Hooks: `#pf`, `#av-preview`, `#avs` / `[data-av]`, `#upload`, `#dn`, `#un`, `#pf
 
 ## 7. How to test
 
-- Local: `cd v33 && python3 -m http.server 8080`, open http://localhost:8080. For UI-only testing, blank `SUPABASE_URL` in a scratch copy (not committed) and use 本機試用模式.
+- Local: `cd v34 && python3 -m http.server 8080`, open http://localhost:8080. For UI-only testing, blank `SUPABASE_URL` in a scratch copy (not committed) and use 本機試用模式.
 - To check the service worker the way Cloudflare behaves, serve with a server that 308-redirects `/index.html` to `/`, then open, reload twice, and open offline.
 - Check 390 × 844 and 375 × 667, every theme (incl. dark `sumi`).
 - Walk through: dish → rate → 人數 → 加入購買清單; create a dish (tap and long-press drag ingredients); in 購買清單 tick, 屋企有, swipe left/right, long-press drag, 數量 wheel and fine-tune, save / long-press / tap a 組合, 結帳, swipe 上次買咗; home 攪珠 with and without the tilt switch; switch themes.
