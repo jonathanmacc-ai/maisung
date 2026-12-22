@@ -1,7 +1,7 @@
 # 買餸 · 今晚食乜餸
 
 Each version lives in its own folder (`v1/`, `v2/`, …) and earlier folders are never edited.
-Netlify publishes the folder named in `netlify.toml` (currently `v18`).
+Netlify publishes the folder named in `netlify.toml` (currently `v19`).
 
 - `v1/` first build, local trial mode only
 - `v1-preview/` phone preview copy of v1 (skips login)
@@ -22,3 +22,4 @@ Netlify publishes the folder named in `netlify.toml` (currently `v18`).
 - `v16/` v15 + 結帳 button, last trip saved (one only, synced) with 全部再加入清單, two-column 數量 wheel (number + unit)
 - `v17/` v16 + menu 改名/刪除 only in 編輯 mode
 - `v18/` v17 + slot-wheel 人數, more dish categories, 其他 needs no text
+- `v19/` v18 + swipe left = delete (red, right side), swipe right = 入籃 (green), wheel steps per item, 人數 1–10 + type

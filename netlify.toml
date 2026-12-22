@@ -1,6 +1,6 @@
 # Netlify serves the latest version folder. Older versions stay in the repo untouched.
 [build]
-  publish = "v18"
+  publish = "v19"
   command = ""
 
 [[headers]]
