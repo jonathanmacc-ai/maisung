@@ -2,13 +2,13 @@
 
 You are redesigning the **look** of an existing, working PWA. The logic, data and sync already work and are in use. Change how it looks and feels; do not change what it does.
 
-- Repo: `github.com/jonathanmacc-ai/maisung` (private). Live site: https://maisung.netlify.app
-- Current version: `v22/` (always check `netlify.toml` for the newest). Owner: Jonathan Mak (Cantonese and English).
+- Repo: `github.com/jonathanmacc-ai/maisung` (private). Live site: https://maisungapp.pages.dev (Cloudflare Pages, auto-deploys main; Netlify paused on v20)
+- Current version: `v23/` (always check `netlify.toml` for the newest). Owner: Jonathan Mak (Cantonese and English).
 - Users: about 20 to 30 friends, almost all on **iPhone, Safari, installed via "Add to Home Screen"**.
 
 ## 1. Hard rules
 
-1. **Never edit an existing version folder.** Copy the newest folder (the one `netlify.toml` publishes, now `v22/`) to the next free number (`v23/`) and work only there. When done, point `publish` in `netlify.toml` to your folder, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v23.0.0`) and `APP_VERSION` in `js/config.js`.
+1. **Never edit an existing version folder.** Copy the newest folder (the one `netlify.toml` publishes, now `v23/`) to the next free number (`v24/`) and work only there. When done, point `publish` in `netlify.toml` to your folder, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v24.0.0`) and `APP_VERSION` in `js/config.js`.
 2. **No build step.** Plain HTML, CSS and ES modules served as static files. No npm, bundler, framework, or CDN UI kit. Netlify serves the folder as-is.
 3. **Zero running cost.** Free tiers only. No paid fonts or services.
 4. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the exact names in section 5.
@@ -36,7 +36,7 @@ You are redesigning the **look** of an existing, working PWA. The logic, data an
 
 Hosting: when you add a new version folder, change BOTH `publish` in `netlify.toml` and `[assets] directory` in `wrangler.toml` (Cloudflare Worker) to it, and copy `_headers` along with the folder. Cloudflare Pages (maisungapp.pages.dev) runs `sh pages-build.sh`, which copies the folder named in wrangler.toml into dist/.
 
-## 4. File map (v22)
+## 4. File map (v23)
 
 | File | What it is | Redesign? |
 |---|---|---|
@@ -57,7 +57,7 @@ Hosting: when you add a new version folder, change BOTH `publish` in `netlify.to
 
 Routes are hash based (`#/menu`, `#/dish/<id>` …). Screens:
 
-1. **登入 / 建立帳戶** (`views/auth.js`): tabs 登入 / 建立帳戶; fields 用戶名（唯一）(placeholder 例如 molly_yau), 可以點稱呼？ (placeholder 例如 Molly Yau), 電郵, 密碼; buttons 登入, 建立帳戶, 忘記密碼？, 用 Google 登入. Shows a "請確認電郵" card after sign-up. Also 設定新密碼 (reset password) screen.
+1. **登入 / 建立帳戶** (`views/auth.js`): tabs 登入 / 建立帳戶; fields 用戶名（唯一）(placeholder 例如 molly_yau), 可以點稱呼？ (placeholder 例如 Molly Yau), 電郵, 密碼; buttons 登入, 建立帳戶, 忘記密碼？ (no Google button since v23: owner asked to remove it; email sign-in only). Shows a "請確認電郵" card after sign-up. Also 設定新密碼 (reset password) screen.
 2. **主頁** (`views/home.js`): header with avatar and name (both open 個人資料, name has a small ✎), sync status pill (已同步 / 同步緊… / 離線，稍後同步), gear (to 設定). **Three full-width bands stacked top to bottom: 今晚食乜餸, 材料庫, 購買清單**, together filling almost the whole screen; each has a big icon, label, count line and ›. The 購買清單 band's 🛒 has a number badge. At the bottom a **pull-up curtain** peeks about 76 px (handle + 🎲 今晚食咩好？向上拉抽一抽). Drag it up or tap to open (向下拉收埋 to close). Inside: a lottery ball machine (glass dome on a stand, balls labelled with each dish's first character) and a 攪珠！ button. Balls tumble about 2.2 s, the winner drops down the chute (about 3 s in total), then a result card shows: ✕ top-left (discard, back to machine), 加入購買清單 top-right, picture, name, tags, stars, ingredients, 再攪過 and 睇做法. Counts on the bands update in place (`refresh`) so the curtain never closes mid-draw. No extra small shopping-list button.
 3. **菜單** (`views/menu.js` → `renderMenu`): title 菜單; search 搵菜式…; sort 按名稱 / 按評分 / 最近新增; filter chips; grid of dish cards (photo or category emoji, name, category · region, stars). Top-right 編輯 / 完成 (`#menu-edit`); only in 編輯 mode does each card show **改名** (pencil) and a **red trash** delete button (asks to confirm). Floating button ＋ 新增菜式.
 4. **菜式詳情** (`renderDish`): photo, name, tags, 我嘅評分 (5 tappable stars), 材料 card with 人數 button (`#servings-pick`, 請選擇 / N 人) that opens a slot-machine wheel pop-up (`js/wheel.js` `wheelPicker`, 1 to 20 人, 確定, 用預設); quantities scale, unselected = dish default, 做法, button 加入購買清單. Top right 編輯.
@@ -72,7 +72,7 @@ Routes are hash based (`#/menu`, `#/dish/<id>` …). Screens:
 
 Element ids and data attributes per view (search the view file before renaming anything):
 
-- auth: `#auth-form` (fields `username`, `display`, `email`, `password` by name/id), `#auth-err`, `#forgot`, `#google`, `#local`, `[data-tab]`, reset: `#pw`, `#np`, `#np2`, `#pw-err`
+- auth: `#auth-form` (fields `username`, `display`, `email`, `password` by name/id), `#auth-err`, `#forgot`, `#local`, `[data-tab]`, reset: `#pw`, `#np`, `#np2`, `#pw-err`
 - home: `#sync-pill` (replaced in place by `syncPill()`)
 - menu: `#menu-edit`, `#q`, `#sort`, `#cats` / `[data-cat]`, `#grid`, `[data-rename]`, `[data-del]`, rename sheet `#rn`, `#rn-save`, `#rn-err`, `#rn-full`
 - dish: `#rate` / `[data-r]`, `#servings-pick`, `#skip`, `#add`

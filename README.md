@@ -1,7 +1,7 @@
 # 買餸 · 今晚食乜餸
 
 Each version lives in its own folder (`v1/`, `v2/`, …) and earlier folders are never edited.
-Netlify publishes the folder named in `netlify.toml` (currently `v22`).
+Netlify publishes the folder named in `netlify.toml` (currently `v23`).
 
 - `v1/` first build, local trial mode only
 - `v1-preview/` phone preview copy of v1 (skips login)
@@ -26,3 +26,4 @@ Netlify publishes the folder named in `netlify.toml` (currently `v22`).
 - `v20/` v19 + one combined list grouped by type, long-press drag to reorder, 結帳 empties the list, 組合 (presets)
 - `v21/` v20 + long-press the number wheel and slide left/right to fine-tune
 - `v22/` v21 + tilt is an opt-in switch (no automatic motion prompt), draw continues from current ball positions
+- `v23/` v22 without the Google sign-in button (email only)
