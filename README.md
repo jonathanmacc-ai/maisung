@@ -1,7 +1,7 @@
 # 買餸 · 今晚食乜餸
 
 Each version lives in its own folder (`v1/`, `v2/`, …) and earlier folders are never edited.
-Netlify publishes the folder named in `netlify.toml` (currently `v36`).
+Netlify publishes the folder named in `netlify.toml` (currently `v37`).
 
 - `v1/` first build, local trial mode only
 - `v1-preview/` phone preview copy of v1 (skips login)
@@ -40,3 +40,4 @@ Netlify publishes the folder named in `netlify.toml` (currently `v36`).
 - `v34/` sideways slide on the qty wheel turns the wheel to a preset number when it reaches one
 - `v35/` 菜單 filter chips: pick several, tap again to remove
 - `v36/` 菜單 category row is a sideways wheel linked to a grouped dish list
+- `v37/` 菜單 wheel sideways-only, one stop at a time, no tug-of-war with the list; picture size slider 4/2/1 per row with 設做預設
