@@ -3,12 +3,12 @@
 You are redesigning the **look** of an existing, working PWA. The logic, data and sync already work and are in use. Change how it looks and feels; do not change what it does.
 
 - Repo: `github.com/jonathanmacc-ai/maisung` (private). Live site: https://maisung.netlify.app
-- Current version: `v9/` (always check `netlify.toml` for the newest). Owner: Jonathan Mak (Cantonese and English).
+- Current version: `v10/` (always check `netlify.toml` for the newest). Owner: Jonathan Mak (Cantonese and English).
 - Users: about 20 to 30 friends, almost all on **iPhone, Safari, installed via "Add to Home Screen"**.
 
 ## 1. Hard rules
 
-1. **Never edit an existing version folder.** Copy the newest folder (the one `netlify.toml` publishes, now `v9/`) to the next free number (`v10/`) and work only there. When done, point `publish` in `netlify.toml` to your folder, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v10.0.0`) and `APP_VERSION` in `js/config.js`.
+1. **Never edit an existing version folder.** Copy the newest folder (the one `netlify.toml` publishes, now `v10/`) to the next free number (`v11/`) and work only there. When done, point `publish` in `netlify.toml` to your folder, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v11.0.0`) and `APP_VERSION` in `js/config.js`.
 2. **No build step.** Plain HTML, CSS and ES modules served as static files. No npm, bundler, framework, or CDN UI kit. Netlify serves the folder as-is.
 3. **Zero running cost.** Free tiers only. No paid fonts or services.
 4. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the exact names in section 5.
@@ -34,7 +34,7 @@ You are redesigning the **look** of an existing, working PWA. The logic, data an
 - Bottom sheets (`#sheet-root`) are used for pickers and small forms; keep them reachable by thumb.
 - Avoid heavy effects (big blurs, many shadows, 3D flips): it runs on older iPhones too.
 
-## 4. File map (v9)
+## 4. File map (v10)
 
 | File | What it is | Redesign? |
 |---|---|---|
@@ -61,7 +61,7 @@ Routes are hash based (`#/menu`, `#/dish/<id>` …). Screens:
 4. **菜式詳情** (`renderDish`): photo, name, tags, 我嘅評分 (5 tappable stars), 材料 card with 人數 picker: a native `<select>` (scroll wheel on iPhone) starting at 請選擇, options 1 to 20 人; quantities scale, unselected = dish default, 做法, button 加入購買清單. Top right 編輯.
 5. **新增菜式 / 編輯菜式** (`renderDishEditor`): 菜名, 類別 (魚 / 肉 / 菜 / 其他 + free text), 國家／地區, 預設人數, 材料 drop zone (將材料拖嚟呢度) with lines of name + 數量 + 單位 + remove, ＋ 加材料 opens picker sheet (tabs 材料 / 調味料, search, grid), 做法, 相片, 刪除呢個菜式, sticky 儲存 (disabled until required fields; hint 要填：…).
 6. **材料庫** (`views/library.js`): two columns **調味料** and **材料** with counts, search, ＋ 新增; tap an item to open the edit sheet (photo, 名稱, 分類, 圖示, 儲存, 刪除).
-7. **購買清單** (`views/list.js`): cart dashboard card on top (🛒 with badge, 仲要買 N 樣, 已買 x / y, progress bar, 今餐有：dish chips each with ✕), 分享, 自己加一樣嘢… + 加, chip 合併相同材料, 編輯 / 完成 (edit mode shows qty/unit inputs, ✕, 清除已買, 清空清單). Section **材料**: checklist rows (checkbox = bought, name, from-dish line with 🔗 when several dishes share it, qty, 屋企有 pill). Section **調味料** (多數屋企已經有，冇先買) with the same rows. Then section **生活用品** and, last, section **飲品同零食** (both add-on sections work the same way): checklist rows plus chips for household items (洗手液, 沖涼液, 洗頭水, 護髮素, 廚房紙, 廁紙 …) and input to add your own (＋ 新增). In 編輯 mode, list row names become inputs, and tapping a household chip opens 編輯生活用品 or 編輯飲品／零食 (photo, 名稱, 圖示, 儲存, 由清單選項移除). Every item, built-in or own, must stay editable. Row states: normal, `.done` (bought), `.athome` (already at home). The 屋企有 pill keeps the same size in both states; the ✓ shows inside it.
+7. **購買清單** (`views/list.js`): cart dashboard card on top (🛒 with badge, 仲要買 N 樣, 已買 x / y, progress bar, 今餐有：dish chips each with ✕), 分享, 自己加一樣嘢… + 加, chip 合併相同材料, 編輯 / 完成 (edit mode shows qty/unit inputs, ✕, 清除已買, 清空清單). Section **材料**: checklist rows (checkbox = bought, name, from-dish line with 🔗 when several dishes share it, qty, 屋企有 pill). Section **調味料** (多數屋企已經有，冇先買) with the same rows. Then section **生活用品** and, last, section **飲品同零食** (both add-on sections work the same way): checklist rows plus chips for household items (洗手液, 沖涼液, 洗頭水, 護髮素, 廚房紙, 廁紙 …) and input to add your own (＋ 新增). In 編輯 mode, list row names become inputs, and tapping a household chip opens 編輯生活用品 or 編輯飲品／零食 (photo, 名稱, 圖示, 儲存, 由清單選項移除). Every item, built-in or own, must stay editable. Row states: normal, `.done` (bought), `.athome` (already at home). The 屋企有 pill keeps the same size in both states; the ✓ shows inside it. Ticked rows never move. 數量 and 單位 everywhere come from `js/qtyfield.js`: `input.qty-calc` (grey placeholder 數字, type a sum, `.calc-bar` with + − × ÷ = appears under the focused row) and `select.unit-pick` (placeholder 單位, English units A–Z then 中文). Tapping an add-on chip keeps it at the same place on screen.
 8. **個人資料** (`views/profile.js`): big avatar, 揀頭像 grid, 上載自己張相, 可以點稱呼？, 用戶名, 儲存; 更改密碼 card with 儲存; 登出.
 9. **設定**: 主題 grid (theme cards with swatches), 同步 card, version line.
 10. Shared: top bar (back ‹, centred title, right action), bottom sheet, confirm sheet (取消 / 確定), toast.
