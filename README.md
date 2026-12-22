@@ -1,7 +1,7 @@
 # 買餸 · 今晚食乜餸
 
 Each version lives in its own folder (`v1/`, `v2/`, …) and earlier folders are never edited.
-Netlify publishes the folder named in `netlify.toml` (currently `v11`).
+Netlify publishes the folder named in `netlify.toml` (currently `v12`).
 
 - `v1/` first build, local trial mode only
 - `v1-preview/` phone preview copy of v1 (skips login)
@@ -15,3 +15,4 @@ Netlify publishes the folder named in `netlify.toml` (currently `v11`).
 - `v9/` v8 + fixed-size 屋企有 button, list sections 生活用品 and 飲品同零食
 - `v10/` v9 + calculator 數量 field, 單位 wheel picker, page stays still when tapping add-ons
 - `v11/` v10 + list 編輯 shows only ✕, 數量 edited from a row button + sheet, auto-reload on new version
+- `v12/` v11 + ball machine gravity follows phone tilt (DeviceOrientation, iOS permission on first tap)

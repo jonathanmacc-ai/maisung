@@ -3,12 +3,12 @@
 You are redesigning the **look** of an existing, working PWA. The logic, data and sync already work and are in use. Change how it looks and feels; do not change what it does.
 
 - Repo: `github.com/jonathanmacc-ai/maisung` (private). Live site: https://maisung.netlify.app
-- Current version: `v11/` (always check `netlify.toml` for the newest). Owner: Jonathan Mak (Cantonese and English).
+- Current version: `v12/` (always check `netlify.toml` for the newest). Owner: Jonathan Mak (Cantonese and English).
 - Users: about 20 to 30 friends, almost all on **iPhone, Safari, installed via "Add to Home Screen"**.
 
 ## 1. Hard rules
 
-1. **Never edit an existing version folder.** Copy the newest folder (the one `netlify.toml` publishes, now `v11/`) to the next free number (`v12/`) and work only there. When done, point `publish` in `netlify.toml` to your folder, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v12.0.0`) and `APP_VERSION` in `js/config.js`.
+1. **Never edit an existing version folder.** Copy the newest folder (the one `netlify.toml` publishes, now `v12/`) to the next free number (`v13/`) and work only there. When done, point `publish` in `netlify.toml` to your folder, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v13.0.0`) and `APP_VERSION` in `js/config.js`.
 2. **No build step.** Plain HTML, CSS and ES modules served as static files. No npm, bundler, framework, or CDN UI kit. Netlify serves the folder as-is.
 3. **Zero running cost.** Free tiers only. No paid fonts or services.
 4. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the exact names in section 5.
@@ -34,7 +34,7 @@ You are redesigning the **look** of an existing, working PWA. The logic, data an
 - Bottom sheets (`#sheet-root`) are used for pickers and small forms; keep them reachable by thumb.
 - Avoid heavy effects (big blurs, many shadows, 3D flips): it runs on older iPhones too.
 
-## 4. File map (v11)
+## 4. File map (v12)
 
 | File | What it is | Redesign? |
 |---|---|---|
@@ -43,7 +43,7 @@ You are redesigning the **look** of an existing, working PWA. The logic, data an
 | `css/app.css` | All component styles | **Yes, main work** |
 | `js/ui.js` | Shared HTML helpers: top bar, item tile, dish image, avatar, bottom sheet, confirm sheet | Yes (markup only) |
 | `js/views/*.js` | Each screen builds HTML strings, then wires events by id / data attribute | Markup and classes yes; keep ids, data attributes and handlers |
-| `js/views/draw.js` | 抽一抽 curtain (drag/tap to open) and the canvas ball machine (mix 2.2 s + drop 0.8 s ≈ 3 s), result card | Colours, sizes, drawing style yes; keep timing, drag and pick logic |
+| `js/views/draw.js` | 抽一抽 curtain (drag/tap to open) and the canvas ball machine (mix 2.2 s + drop 0.8 s ≈ 3 s; gravity follows phone tilt via `deviceorientation`, iOS permission asked on the first 攪珠 tap or handle tap), result card | Colours, sizes, drawing style yes; keep timing, drag, tilt and pick logic |
 | `js/cart.js` | Groups shopping-list items (merging the same ingredient across dishes) and the cart numbers | No |
 | `js/theme.js` | Applies `data-theme` on `<html>` | Light touch |
 | `js/seed.js` | Built-in ingredients (emoji), household items, categories, regions, avatars, theme list | Emoji/artwork and theme list only; **never change ids** |
