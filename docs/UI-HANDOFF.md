@@ -1,16 +1,16 @@
-# 買餸 app: UI redesign handoff (for Codex) — describes v40
+# 買餸 app: UI redesign handoff (for Codex) — describes v41
 
 You are redesigning the **look** of an existing, working PWA. Logic, data and sync already work and friends use it. Change how it looks and feels, not what it does.
 
 - Repo: `github.com/jonathanmacc-ai/maisung` (private).
 - Live: **https://maisungapp.pages.dev** (Cloudflare Pages, deploys `main` automatically on every push). The old https://maisung.netlify.app is paused on v20; ignore it.
-- Current version: **`v40/`** (the folder named in `wrangler.toml` → `directory`). Owner: Jonathan Mak (Cantonese and English).
+- Current version: **`v41/`** (the folder named in `wrangler.toml` → `directory`). Owner: Jonathan Mak (Cantonese and English).
 - Users: about 20 to 30 friends, almost all on **iPhone Safari, installed with "Add to Home Screen"**.
 
 ## 1. Hard rules
 
-1. **Never edit an existing version folder.** Copy `v40/` to the next free number (`v41/`) and work only there. (`v29/` exists only on branch `preview-photos`: built-in item photos awaiting the owner's OK.)
-2. When done, point the app at your folder: change `directory = "./v41"` in `wrangler.toml` **and** `publish = "v41"` in `netlify.toml`. Bump `VERSION` in your folder's `sw.js` (`maisung-v41.0.0`) and `APP_VERSION` in `js/config.js` (`41.0.0`). Keep the `_headers` file in the folder (it stops `sw.js` being cached).
+1. **Never edit an existing version folder.** Copy `v41/` to the next free number (`v42/`) and work only there. (`v29/` exists only on branch `preview-photos`: built-in item photos awaiting the owner's OK.)
+2. When done, point the app at your folder: change `directory = "./v42"` in `wrangler.toml` **and** `publish = "v42"` in `netlify.toml`. Bump `VERSION` in your folder's `sw.js` (`maisung-v42.0.0`) and `APP_VERSION` in `js/config.js` (`42.0.0`). Keep the `_headers` file in the folder (it stops `sw.js` being cached).
 3. **No build step.** Plain HTML, CSS and ES modules. No npm, bundler, framework or CDN UI kit. Cloudflare runs `sh pages-build.sh`, which only copies the version folder.
 4. **Zero running cost.** Free tiers only. No paid fonts or services.
 5. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the names in section 5.
@@ -24,7 +24,7 @@ You are redesigning the **look** of an existing, working PWA. Logic, data and sy
 - **Themes are a core feature.** Every colour, font, radius and press effect comes from CSS variables in `css/tokens.css`. Avoid hard-coded colours in `app.css` (known exceptions: the red delete colours `#d64535` / `#b8291b` on swipe-to-delete and `.act-del`; you may move them to a `--danger` token).
 - Themes: `washi` 和紙 (default, off-white + vermilion), `sumi` 墨 (dark), `matcha` 抹茶 (round, green), `sakura` 櫻 (square, pink). Theme list for the settings screen: `js/seed.js` → `THEMES`.
 - Tokens: `--bg --surface --surface-2 --text --muted --line --accent --accent-ink --accent-soft --ok --ok-soft --star --tile-seasoning --tile-ingredient --tile-household --font --font-title --fs-base --radius --radius-btn --radius-chip --shadow --press-scale --press-duration --gap --pad`. Define any new token in every theme.
-- Item pictures: built-in photos live in `item-photos/<item id>.jpg` (410 × 410 JPEG) and every id with a photo is listed in `ITEM_PHOTOS` in `js/itemphotos.js` (`photoOf(item)` = user photo, else built-in photo, else emoji on a tinted `.tile-img`). To add a picture: drop the file in `item-photos/` and add its id to that list. The service worker caches them on first view (not in SHELL). Items still on emoji: b-salt, b-sugar, b-rocksugar, b-whitepepper, b-blackpepper, b-cornstarch, b-chickenpowder, b-fivespice, b-sesame, and the v40 additions b-beefroll 肥牛卷, b-lambroll 羊肉卷, b-porkroll 豬肉卷, b-friedbeancurd 響鈴.
+- Item pictures: built-in photos live in `item-photos/<item id>.jpg` (410 × 410 JPEG) and every id with a photo is listed in `ITEM_PHOTOS` in `js/itemphotos.js` (`photoOf(item)` = user photo, else built-in photo, else emoji on a tinted `.tile-img`). To add a picture: drop the file in `item-photos/` and add its id to that list. The service worker caches them on first view (not in SHELL). Items still on emoji: b-salt, b-sugar, b-rocksugar, b-whitepepper, b-blackpepper, b-cornstarch, b-chickenpowder, b-fivespice, b-sesame, and the v41 additions b-beefroll 肥牛卷, b-lambroll 羊肉卷, b-porkroll 豬肉卷, b-friedbeancurd 響鈴.
 
 ## 3. Owner's UX rules (important)
 
@@ -43,7 +43,7 @@ You are redesigning the **look** of an existing, working PWA. Logic, data and sy
 - `.pick-item` and draggable rows must not get `touch-action: none` (that breaks scrolling).
 - Avoid heavy effects (big blurs, many shadows, 3D): it runs on older iPhones.
 
-## 5. File map (v40)
+## 5. File map (v41)
 
 | File | What it is | Redesign? |
 |---|---|---|
@@ -75,10 +75,10 @@ Hooks: `#auth-form` (fields `username`, `display`, `email`, `password`), `#auth-
 Pull-up curtain at the bottom (🎲 今晚食咩好？向上拉抽一抽 / 向下拉收埋): ball machine, 攪珠！ button, hint 評分高嘅餸機會大啲, and a switch 「📱 波跟電話傾斜碌」 (off by default, saved in localStorage; only when it is turned on does iPhone ask for motion access; if refused it turns itself off). Pressing 攪珠！ carries on from where the balls are (no reset): mix 2.2 s, the winner drops 0.8 s, then it grows into a big **gashapon capsule** that opens when tapped, twisted sideways, or by itself after about 1.3 s, revealing the dish, then the result card: ✕ (discard), 加入購買清單, picture, name, tags, stars, ingredients, 再攪過, 睇做法.
 Hooks: `#sync-pill`, `#sub-menu`, `#sub-lib`, `#sub-list`, `#cart-ico`, `#drawer` (`.open`), `#drawer-handle`, `.drawer-title`, `#drawer-body`, `#machine` (canvas), `#draw-stage`, `#draw-go`, `#tilt-on`, `.tilt-toggle`, `.capsule-wrap`, `.capsule` (`.open`), `.cap-top`, `.cap-bot`, `.cap-inside`, `#draw-x`, `#draw-add`, `#draw-again`.
 
-**3. 菜單** (`views/menu.js` `renderMenu`). Search 搵菜式…, sort 按名稱 / 按評分 / 最近新增, a sticky sideways category wheel (v40: `.cat-wheel`, fixed middle frame, centred item larger; 全部 at the far left, ★ 4 星以上 at the far right). Turning the wheel scrolls the list to that category; scrolling the list turns the wheel. Tapping the item in the frame filters (several at once, tap again to remove, 全部 clears); scrolling alone never filters. The wheel moves sideways only and stops on each category (`scroll-snap-stop: always`); only a finger on the wheel moves the list, and the wheel only follows the list while the list leads (v40). A size slider above it sets 4 / 2 / 1 dish cards per row (`.dish-grid.cols-N`, the slider changes it for this visit; 設做預設 saves it in localStorage `menuCols` as the default). Dishes are grouped in sections in wheel order. Tap a dish card = add one portion of it to the shopping list (v40; a badge top-right shows how many portions are on the list); press and hold = open the dish. Each section is a grid of dish cards (photo or category emoji, name, category · region, stars). 編輯 / 完成: only in 編輯 mode each card shows 改名 and a red trash (confirm). Floating ＋ 新增菜式.
+**3. 菜單** (`views/menu.js` `renderMenu`). Search 搵菜式…, sort 按名稱 / 按評分 / 最近新增, a sticky sideways category wheel (v41: `.cat-wheel`, fixed middle frame, centred item larger; 全部 at the far left, ★ 4 星以上 at the far right). Turning the wheel scrolls the list to that category; scrolling the list turns the wheel. Tapping the item in the frame filters (several at once, tap again to remove, 全部 clears); scrolling alone never filters. The wheel moves sideways only and stops on each category (`scroll-snap-stop: always`); only a finger on the wheel moves the list, and the wheel only follows the list while the list leads (v41). A size slider above it sets 4 / 2 / 1 dish cards per row (`.dish-grid.cols-N`, the slider changes it for this visit; 設做預設 saves it in localStorage `menuCols` as the default). Dishes are grouped in sections in wheel order. Tap a dish card = add one portion of it to the shopping list (v41; a badge top-right shows how many portions are on the list); press and hold = open the dish. Each section is a grid of dish cards (photo or category emoji, name, category · region, stars). 編輯 / 完成: only in 編輯 mode each card shows 改名 and a red trash (confirm). Floating ＋ 新增菜式.
 Hooks: `#menu-edit`, `#q`, `#sort`, `#cats` / `[data-cat]`, `#grid`, `[data-rename]`, `[data-del]`, rename sheet `#rn`, `#rn-save`, `#rn-err`, `#rn-full`.
 
-**4. 菜式詳情** (`renderDish`). Photo, name, tags, 我嘅評分 (5 stars), 材料 with 人數 button (請選擇 / N 人) opening a slot wheel (1–10, 12, 15, 20, 25, 30, 40, 50 人 + ✏️ 自己打; v40: long-press and slide sideways for ±1, the wheel turns itself on reaching one of its numbers — `wheelPicker({ values })`); quantities scale. 做法, 編輯. Bottom bar (v40): 「清單有 N 份」 opens a 0–10 份 wheel that changes the portions on the list at once, plus 加多一份.
+**4. 菜式詳情** (`renderDish`). Photo, name, tags, 我嘅評分 (5 stars), 材料 with 人數 button (請選擇 / N 人) opening a slot wheel (1–10, 12, 15, 20, 25, 30, 40, 50 人 + ✏️ 自己打; v41: long-press and slide sideways for ±1, the wheel turns itself on reaching one of its numbers — `wheelPicker({ values })`); quantities scale. 做法, 編輯. Bottom bar (v41): 「清單有 N 份」 opens a 0–10 份 wheel that changes the portions on the list at once, plus 加多一份.
 Hooks: `#rate` / `[data-r]`, `#servings-pick`, `#skip`, `#add`.
 
 **5. 新增 / 編輯菜式** (`renderDishEditor`). 菜名; 類別 chips 雞 鴨 鵝 豬 牛 羊 其他肉 魚 海鮮 菜 蛋 豆腐 湯 飯麵 甜品 其他; 國家／地區; 預設人數 (slot wheel); 材料 drop zone (將材料拖嚟呢度), ＋ 加材料 picker sheet (材料 / 調味料 tabs, search, grid; tap or long-press drag); 做法; 相片; 刪除呢個菜式; sticky 儲存 (disabled until 菜名, 類別, 國家／地區; hint 要填：…).
@@ -95,7 +95,7 @@ Hooks: `#q`, `#cols`, `[data-id]`, `#add`; sheet `#ithumb`, `#iphoto`, `#irm`, `
 - 自己加一樣嘢… + 加 (`#manual`, `#add-manual`), chip 合併相同材料 (`#merge`); in 編輯 mode also 清空已選 (`#clear-done`) and 清空清單 (`#clear-all`).
 - **One list `ul#cart`** grouped 材料 → 調味料 → 生活用品 → 飲品同零食 with small `li.grp-head` labels. Each row `li[data-ids][data-grp]`: checkbox `[data-act=check]` (bought), name `.nm`, from-dish line (🔗 when several dishes share it), `.qty-btn` (grey 數量 when empty), 屋企有 pill `[data-act=home]` (same size both states, ✓ inside). Row states `.done`, `.athome`. Ticked rows never move.
 - Row gestures: **swipe left** reveals red 🗑 刪除 on the right (keep swiping to delete, or stop and tap it; `.undo-bar` 復原); **swipe right** reveals green ✓ 入籃 and ticks it; **long-press then drag** reorders inside its group. 編輯 mode = rename inline (`input[data-f=name]`) only.
-- 數量 pop-up next to the row (`.qty-pop-wrap`, `.wheel-pop`): left `.wheel[data-w=n]` numbers (1, 5, 10 … 100), right `.wheel[data-w=u]` units (e.g. 廁紙 卷 / pack, drinks 罐 / 成 pack), `.wheel-band`, `#wclear` 清除, `#wtype` ✏️ 自己打 (small pop `#rqty`, `#rsave`), `#wok` 確定. Wheel pop-ups are up to 360 px wide and the wheels reach the pop-up's edges with no gap, so scrolling works 1–2 cm either side of the number. While sliding sideways, when the value reaches a number the wheel already has (e.g. 10, 12, 15), the wheel turns to that row and counting carries on from it (`rows` option of `attachFine`, v40). **Long-press anywhere on the wheels and slide left/right to fine-tune** (`.wheel.fine`, `.wheels.fine-on`; ±1, ±0.25 茶匙/湯匙/杯, ±0.5 斤/碗, ±0.1 kg/L, ±10 g/ml).
+- 數量 pop-up next to the row (`.qty-pop-wrap`, `.wheel-pop`): left `.wheel[data-w=n]` numbers (1, 5, 10 … 100), right `.wheel[data-w=u]` units (e.g. 廁紙 卷 / pack, drinks 罐 / 成 pack), `.wheel-band`, `#wclear` 清除, `#wtype` ✏️ 自己打 (small pop `#rqty`, `#rsave`), `#wok` 確定. Wheel pop-ups are up to 360 px wide and the wheels reach the pop-up's edges with no gap, so scrolling works 1–2 cm either side of the number. While sliding sideways, when the value reaches a number the wheel already has (e.g. 10, 12, 15), the wheel turns to that row and counting carries on from it (`rows` option of `attachFine`, v41). **Long-press anywhere on the wheels and slide left/right to fine-tune** (`.wheel.fine`, `.wheels.fine-on`; ±1, ±0.25 茶匙/湯匙/杯, ±0.5 斤/碗, ±0.1 kg/L, ±10 g/ml).
 - Below the list: 生活用品 and 飲品同零食 chip sections (`[data-h]` chips, `input[data-addon]`, `[data-addbtn]`, ＋ 新增). Tap a chip adds it; long-press (or tap in 編輯 mode) opens its editor sheet (`#hthumb`, `#hphoto`, `#hrm`, `#hname`, `#hemoji`, `#herr`, `#hsave`, `#hdel`).
 - 分享 sheet: `.share-opt` 文字 / 圖片 / PDF, `#share-go`, `#share-ready`. Picture and tickable PDF are drawn in `js/share.js`; **the owner will supply a Codex template for this page**: keep text on the canvas and PDF check boxes at the row positions.
 Other hooks: `#edit`, `#list-page`, `#share`, `[data-rmdish]`, `.swd` (`.swd-left`, `.swd-open`, `.swd-far`), `li.sw-left`, `li.sw-right`, `li.sw-open`, `li.sw-far`.
@@ -109,7 +109,7 @@ Hooks: `#pf`, `#av-preview`, `#avs` / `[data-av]`, `#upload`, `#dn`, `#un`, `#pf
 
 ## 7. How to test
 
-- Local: `cd v41 && python3 -m http.server 8080`, open http://localhost:8080. For UI-only testing, blank `SUPABASE_URL` in a scratch copy (not committed) and use 本機試用模式.
+- Local: `cd v42 && python3 -m http.server 8080`, open http://localhost:8080. For UI-only testing, blank `SUPABASE_URL` in a scratch copy (not committed) and use 本機試用模式.
 - To check the service worker the way Cloudflare behaves, serve with a server that 308-redirects `/index.html` to `/`, then open, reload twice, and open offline.
 - Check 390 × 844 and 375 × 667, every theme (incl. dark `sumi`).
 - Walk through: dish → rate → 人數 → 加入購買清單; create a dish (tap and long-press drag ingredients); in 購買清單 tick, 屋企有, swipe left/right, long-press drag, 數量 wheel and fine-tune, save / long-press / tap a 組合, 結帳, swipe 上次買咗; home 攪珠 with and without the tilt switch; switch themes.
@@ -120,4 +120,7 @@ Hooks: `#pf`, `#av-preview`, `#avs` / `[data-av]`, `#upload`, `#dn`, `#un`, `#pf
 Login/auth logic, sync, database, new features. Planned later (leave room in the design): filter 菜單 by star rating, sort A–Z / Z–A, filter by ingredient, filter by country; the category chips on the 菜單 list will be removed.
 
 
-**Rule (owner, v40): every number wheel uses the shopping-list wheel behaviour** — wide touch area to the pop-up's edges, long-press + sideways slide for ±1, and the wheel turns itself to one of its own numbers when the count reaches it (`attachFine({ rows })` / `wheelPicker({ values })`). 材料庫 edit sheet (v40) shows 購買清單 amount and opens `wheelPop` from list.js.
+**Rule (owner, v41): every number wheel uses the shopping-list wheel behaviour** — wide touch area to the pop-up's edges, long-press + sideways slide for ±1, and the wheel turns itself to one of its own numbers when the count reaches it (`attachFine({ rows })` / `wheelPicker({ values })`). 材料庫 edit sheet (v41) shows 購買清單 amount and opens `wheelPop` from list.js.
+
+**Rule (owner, v41): the shopping list shows shop units in whole numbers.** Recipes keep cooking amounts; on the list, spoons/cups/ml of a seasoning become 1 支 / 樽 / 包 (`buyForm` in units.js, `buyUnitFor`), several dishes needing it still make 1; countable units round up; weights (g, kg, 斤, 両) stay. Old list rows are converted when shown (`cart.js buyOf`).
+**Gesture (owner, v41): 菜單 dish cards and 材料庫 items** — tap = +1, press and slide right/left = more/fewer on the shopping list (0 removes it; badge changes live), press still 0.6 s = edit / open. Vertical scrolling unaffected (`js/swipeqty.js`, `touch-action: pan-y`).
