@@ -19,7 +19,7 @@ const BY_ID = {
   'b-mincedpork': '盒', 'b-spareribs': '斤', 'b-beef': '斤', 'b-brisket': '斤', 'b-fish': '條', 'b-salmon': '塊', 'b-shrimp': '隻',
   'b-squid': '隻', 'b-beefroll': '盒', 'b-lambroll': '盒', 'b-porkroll': '盒', 'b-friedbeancurd': '包', 'b-clam': '斤', 'b-sausage': '條', 'b-spam': '罐', 'b-noodles': '個', 'b-spaghetti': '包', 'b-udon': '包',
   'b-vermicelli': '紮', 'b-beancurdskin': '包', 'b-bread': '條', 'b-milk': '盒', 'b-cheese': '片',
-  'b-daikon': '條', 'b-natto': '盒', 'b-peanut': '包', 'b-yogurt': '盒', // v43
+  'b-daikon': '條', 'b-natto': '盒', 'b-peanut': '罐', 'b-yogurt': '盒', // v43
   // 生活用品
   'h-handsoap': '支', 'h-bodywash': '支', 'h-shampoo': '支', 'h-conditioner': '支', 'h-papertowel': '卷', 'h-toiletpaper': '卷',
   'h-tissue': '包', 'h-dishsoap': '支', 'h-laundry': '支', 'h-toothpaste': '支', 'h-garbagebag': '卷', 'h-clingwrap': '卷', 'h-soap': '嚿',
@@ -97,7 +97,7 @@ const EXTRA_BY_ID = {
   's-chips': ['pack'], 's-biscuit': ['pack'], 's-cupnoodle': ['pack'], 's-candy': ['pack'], 's-icecream': ['盒'], 's-teabag': ['包'], 's-coffee': ['盒'],
   'b-egg': ['盒', '打'], 'b-milk': ['支'], 'b-rice': ['斤'], 'b-noodles': ['包'], 'b-bread': ['片'], 'b-cheese': ['包'], 'b-sausage': ['包'],
   'b-chickenwing': ['斤', '盒'], 'b-chickenleg': ['斤'], 'b-shrimp': ['斤', '盒'], 'b-tomato': ['斤'], 'b-potato': ['斤'], 'b-onion': ['斤'],
-  'b-garlic': ['個'], 'b-ginger': ['嚿'], 'b-mushroom': ['包'], 'b-tofu': ['盒'],
+  'b-garlic': ['個'], 'b-ginger': ['嚿'], 'b-mushroom': ['包'], 'b-tofu': ['盒'], 'b-peanut': ['包'],
 };
 /** Units the wheel offers for an item; the first is the usual one. */
 export function unitChoices(item = {}) {

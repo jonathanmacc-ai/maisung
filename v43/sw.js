@@ -35,7 +35,30 @@ const SHELL = [
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   // v43: batch 2 and 3 item pictures (small WebP files), ready offline from the first open
-  /*WEBP*/
+  './item-photos/b-darksoy.webp',
+  './item-photos/b-satay.webp',
+  './item-photos/b-sausage.webp',
+  './item-photos/h-conditioner.webp',
+  './item-photos/b-salt.webp',
+  './item-photos/b-sugar.webp',
+  './item-photos/b-rocksugar.webp',
+  './item-photos/b-cornstarch.webp',
+  './item-photos/b-chickenpowder.webp',
+  './item-photos/b-whitepepper.webp',
+  './item-photos/b-fivespice.webp',
+  './item-photos/b-blackpepper.webp',
+  './item-photos/b-sesame.webp',
+  './item-photos/b-beefroll.webp',
+  './item-photos/b-lambroll.webp',
+  './item-photos/b-porkroll.webp',
+  './item-photos/b-friedbeancurd.webp',
+  './item-photos/b-natto.webp',
+  './item-photos/b-yogurt.webp',
+  './item-photos/h-zipbag.webp',
+  './item-photos/h-sponge.webp',
+  './item-photos/b-peanut.webp',
+  './item-photos/b-daikon.webp',
+  './item-photos/s-gum.webp',
 ];
 
 // v24: Cloudflare Pages redirects /index.html to /. Safari refuses to show a page from a service worker
