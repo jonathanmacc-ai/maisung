@@ -1,7 +1,7 @@
 # 買餸 · 今晚食乜餸
 
 Each version lives in its own folder (`v1/`, `v2/`, …) and earlier folders are never edited.
-Netlify publishes the folder named in `netlify.toml` (currently `v14`).
+Netlify publishes the folder named in `netlify.toml` (currently `v15`).
 
 - `v1/` first build, local trial mode only
 - `v1-preview/` phone preview copy of v1 (skips login)
@@ -18,3 +18,4 @@ Netlify publishes the folder named in `netlify.toml` (currently `v14`).
 - `v12/` v11 + ball machine gravity follows phone tilt (DeviceOrientation, iOS permission on first tap)
 - `v13/` v12 + automatic Cantonese measure words (js/units.js), no unit picker
 - `v14/` v13 + 數量 wheel on tap, swipe right to delete with undo, 編輯 = rename only, long-press chips to edit
+- `v15/` v14 + share as text, picture or tickable PDF (placeholder layout), drinks countable by the pack
