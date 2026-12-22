@@ -1,0 +1,5 @@
+# Cloudflare Pages reads this file on every Git deploy, so the dashboard never needs editing.
+# Each new version: change the folder below AND `publish` in netlify.toml to the newest vN.
+name = "maisung"
+pages_build_output_dir = "./v22"
+compatibility_date = "2026-12-01"
