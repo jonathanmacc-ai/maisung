@@ -1,0 +1,97 @@
+// Service worker: caches the app shell so the app opens offline (e.g. in a supermarket).
+// Bump VERSION whenever any shell file changes, so phones pick up the new copy.
+const VERSION = 'maisung-v30.0.0';
+const RUNTIME = 'maisung-runtime';
+const SHELL = [
+  './',
+  './manifest.webmanifest',
+  './css/tokens.css',
+  './css/app.css',
+  './js/app.js',
+  './js/config.js',
+  './js/util.js',
+  './js/seed.js',
+  './js/store.js',
+  './js/qtyfield.js',
+  './js/units.js',
+  './js/share.js',
+  './js/wheel.js',
+  './js/cloud.js',
+  './js/images.js',
+  './js/drag.js',
+  './js/ui.js',
+  './js/theme.js',
+  './js/cart.js',
+  './js/views/auth.js',
+  './js/views/home.js',
+  './js/views/draw.js',
+  './js/views/menu.js',
+  './js/views/library.js',
+  './js/views/list.js',
+  './js/views/profile.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
+];
+
+// v24: Cloudflare Pages redirects /index.html to /. Safari refuses to show a page from a service worker
+// when the stored response was redirected ("Response served by service worker has redirections").
+// So we never cache index.html, and any redirected response is copied into a plain one before use.
+const clean = (res) => (res && res.redirected
+  ? res.blob().then((body) => new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers }))
+  : Promise.resolve(res));
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(VERSION).then((c) => Promise.all(SHELL.map((u) =>
+    fetch(u, { cache: 'reload' }).then(clean).then((res) => { if (res.ok) return c.put(u, res); }).catch(() => {})
+  ))));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== RUNTIME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Supabase API, auth and storage: always network (data is cached in IndexedDB instead).
+  if (url.hostname.endsWith('.supabase.co') || url.hostname.endsWith('.supabase.in')) return;
+
+  // Supabase JS library from esm.sh: cache after first load so the app starts offline.
+  if (url.hostname === 'esm.sh') {
+    e.respondWith(
+      caches.open(RUNTIME).then(async (c) => {
+        const hit = await c.match(req);
+        const net = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+        return hit || net;
+      })
+    );
+    return;
+  }
+
+  if (url.origin !== self.location.origin) return;
+
+  // Page navigations: open instantly from cache (weak supermarket signal), refresh the copy in the background.
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      caches.open(VERSION).then(async (c) => {
+        const hit0 = await c.match('./');
+        const hit = hit0 && !hit0.redirected ? hit0 : null;
+        const net = fetch(req).then(clean).then((res) => { if (res.ok && url.pathname === new URL('./', self.location).pathname) c.put('./', res.clone()); return res; });
+        if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+        return net.catch(() => hit0 ? clean(hit0) : Response.error());
+      })
+    );
+    return;
+  }
+
+  // Shell files: cache first, then network.
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit ? clean(hit) : fetch(req)));
+});
