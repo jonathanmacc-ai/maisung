@@ -1,0 +1,328 @@
+import { esc, $, $$, toast, go, fmtQty, stars, now } from '../util.js';
+import * as store from '../store.js';
+import { CATEGORIES, REGIONS } from '../seed.js';
+import { topbar, backBtn, dishImg, categoryLabel, itemImg, openSheet, closeSheet, confirmSheet } from '../ui.js';
+import { pickPhoto } from '../images.js';
+import { enableDrag } from '../drag.js';
+import { dishInList } from '../cart.js';
+import { qtyInputHTML, readQty, installQtyFields } from '../qtyfield.js';
+import { unitFor } from '../units.js';
+
+/* ---------- 菜單 list ---------- */
+const view = { q: '', sort: 'name', cat: 'all', edit: false };
+
+export function renderMenu(app) {
+  view.edit = false; // v17: 改名 and 刪除 only show after tapping 編輯
+  app.innerHTML = `${topbar('菜單', { left: backBtn('#/home'), right: `<button class="btn-small" id="menu-edit">編輯</button>` })}
+    <div class="page">
+      <div class="toolbar">
+        <input type="search" id="q" placeholder="搵菜式…" value="${esc(view.q)}" enterkeyhint="search">
+        <select id="sort" aria-label="排序">
+          <option value="name" ${view.sort === 'name' ? 'selected' : ''}>按名稱</option>
+          <option value="rating" ${view.sort === 'rating' ? 'selected' : ''}>按評分</option>
+          <option value="recent" ${view.sort === 'recent' ? 'selected' : ''}>最近新增</option>
+        </select>
+      </div>
+      <div class="chips" id="cats">
+        ${[{ id: 'all', label: '全部' }, ...CATEGORIES].map((c) => `<button class="chip ${view.cat === c.id ? 'on' : ''}" data-cat="${c.id}">${c.emoji ? c.emoji + ' ' : ''}${esc(c.label)}</button>`).join('')}
+        <button class="chip ${view.cat === 'rated' ? 'on' : ''}" data-cat="rated">★ 4 星以上</button>
+      </div>
+      <div class="dish-grid" id="grid"></div>
+    </div>
+    <a class="btn btn-primary fab" href="#/dish/new" style="text-decoration:none">＋ 新增菜式</a>`;
+
+  const drawGrid = () => {
+    let list = store.dishes();
+    const q = view.q.trim().toLowerCase();
+    if (q) list = list.filter((d) => [d.name, d.region, categoryLabel(d), ...(d.ingredients || []).map((l) => l.name)].join(' ').toLowerCase().includes(q));
+    if (view.cat === 'rated') list = list.filter((d) => (d.rating || 0) >= 4);
+    else if (view.cat !== 'all') list = list.filter((d) => d.category === view.cat);
+    if (view.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'zh-HK'));
+    else if (view.sort === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0) || a.name.localeCompare(b.name, 'zh-HK'));
+    else list.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+    $('#grid', app).innerHTML = list.length
+      ? list.map((d) => `
+        <div class="dish-card">
+          <a href="#/dish/${encodeURIComponent(d.id)}" class="dish-link">
+            <div class="ph">${dishImg(d)}</div>
+            <div class="body"><div class="name">${esc(d.name)}</div>
+              <div class="meta">${esc(categoryLabel(d))} · ${esc(d.region || '')}</div>${stars(d.rating)}</div>
+          </a>
+          ${view.edit ? `<div class="card-actions">
+            <button class="act-edit" data-rename="${esc(d.id)}" aria-label="改名或編輯 ${esc(d.name)}">${ICON_PENCIL}<span>改名</span></button>
+            <button class="act-del" data-del="${esc(d.id)}" aria-label="刪除 ${esc(d.name)}">${ICON_TRASH}</button>
+          </div>` : ''}
+        </div>`).join('')
+      : `<div class="empty" style="grid-column:1/-1">${store.dishes().length ? '冇符合嘅菜式' : '未有菜式，撳下面「新增菜式」開始'}</div>`;
+  };
+  drawGrid();
+  $('#menu-edit', app).onclick = (e) => {
+    view.edit = !view.edit;
+    e.target.textContent = view.edit ? '完成' : '編輯';
+    $('#grid', app).classList.toggle('editing', view.edit);
+    drawGrid();
+  };
+  $('#grid', app).addEventListener('click', async (e) => {
+    const ren = e.target.closest('[data-rename]');
+    const del = e.target.closest('[data-del]');
+    if (ren) { renameDish(ren.dataset.rename); return; }
+    if (del) {
+      const d = store.dish(del.dataset.del);
+      if (d && await confirmSheet(`刪除「${d.name}」？刪咗就搵唔返。`, '刪除')) { await store.deleteDish(d.id); toast('已刪除'); }
+    }
+  });
+  $('#q', app).oninput = (e) => { view.q = e.target.value; drawGrid(); };
+  $('#sort', app).onchange = (e) => { view.sort = e.target.value; drawGrid(); };
+  $$('[data-cat]', app).forEach((b) => (b.onclick = () => {
+    view.cat = b.dataset.cat;
+    $$('[data-cat]', app).forEach((x) => x.classList.toggle('on', x === b));
+    drawGrid();
+  }));
+  return { refresh: drawGrid };
+}
+
+const ICON_PENCIL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const ICON_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+
+/** Quick rename from the menu list, with a link to the full editor. */
+function renameDish(id) {
+  const d = store.dish(id);
+  if (!d) return;
+  const el = openSheet({
+    title: '改名', short: true,
+    body: `<div class="field"><label for="rn">菜名</label><input id="rn" maxlength="40" value="${esc(d.name)}"></div>
+      <div class="error" id="rn-err"></div>
+      <button class="btn-primary btn-block" id="rn-save">儲存</button>
+      <a class="btn btn-block" href="#/dish/${encodeURIComponent(d.id)}/edit" id="rn-full" style="display:block;text-align:center;margin-top:10px;text-decoration:none">編輯材料、做法同相片</a>`,
+  });
+  const inp = $('#rn', el);
+  inp.focus(); inp.select();
+  const save = async () => {
+    const name = inp.value.trim();
+    if (!name) { $('#rn-err', el).textContent = '請填菜名'; return; }
+    await store.saveDish({ id: d.id, name });
+    closeSheet();
+    toast('已改名');
+  };
+  $('#rn-save', el).onclick = save;
+  inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } };
+  $('#rn-full', el).onclick = () => closeSheet();
+}
+
+/* ---------- Dish detail ---------- */
+export function renderDish(app, id) {
+  const d = store.dish(id);
+  if (!d) { app.innerHTML = `${topbar('菜式')}<div class="empty">搵唔到呢個菜式</div>`; return; }
+  let servings = null; // null = use the dish's default
+
+  const draw = () => {
+    const base = Number(d.servings) || null;
+    const factor = servings && base ? servings / base : 1;
+    app.innerHTML = `${topbar(d.name, { left: backBtn('#/menu'), right: `<a class="btn btn-small" href="#/dish/${encodeURIComponent(d.id)}/edit" style="text-decoration:none">編輯</a>` })}
+      <div class="page stack">
+        <div class="hero">${dishImg(d)}</div>
+        <div class="row"><h1 class="grow">${esc(d.name)}</h1></div>
+        <div class="tags"><span class="tag">${esc(categoryLabel(d))}</span><span class="tag">${esc(d.region || '')}</span>${base ? `<span class="tag">預設 ${base} 人份</span>` : ''}</div>
+        <div><h3>我嘅評分</h3><div class="rate" id="rate">${[1, 2, 3, 4, 5].map((n) => `<button data-r="${n}" class="${n <= (d.rating || 0) ? 'on' : ''}" aria-label="${n} 星">★</button>`).join('')}</div></div>
+        <div class="card">
+          <div class="row"><h2 class="grow">材料</h2>
+            <div class="row">
+              <span class="small muted">人數</span>
+              <select id="servings-pick" class="servings-pick" aria-label="人數">
+                <option value="" ${servings ? '' : 'selected'}>請選擇</option>
+                ${Array.from({ length: 20 }, (_, i) => i + 1).map((n) => `<option value="${n}" ${servings === n ? 'selected' : ''}>${n} 人</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          ${servings ? `<div class="hint">按 ${servings} 人計（預設 ${base || '?'} 人）。<button class="link-btn" id="skip">清除</button></div>` : `<div class="hint">揀人數，材料份量會自動計；唔揀就用預設 ${base || '?'} 人份量。</div>`}
+          <ul class="ing-lines">
+            ${(d.ingredients || []).map((l) => {
+              const ing = l.ingredient_id ? store.ingredient(l.ingredient_id) : null;
+              const q = l.qty === '' || l.qty == null ? '' : fmtQty(Number(l.qty) * factor);
+              return `<li>${itemImg(ing || { name: l.name, emoji: '🥣' }, 'mini-img')}<span class="grow">${esc(ing?.name || l.name)}</span><span class="qty">${esc(q)} ${esc(l.unit || '')}</span></li>`;
+            }).join('') || '<li class="muted">未有材料</li>'}
+          </ul>
+        </div>
+        ${d.method ? `<div class="card"><h2>做法</h2><div class="method">${esc(d.method)}</div></div>` : ''}
+        <div class="savebar"><button class="btn-primary btn-block" id="add">加入購買清單${servings ? `（${servings} 人份）` : ''}</button></div>
+      </div>`;
+
+    $$('[data-r]', app).forEach((b) => (b.onclick = async () => {
+      const r = Number(b.dataset.r);
+      d.rating = d.rating === r ? 0 : r; // tap same star again to clear
+      await store.saveDish({ id: d.id, rating: d.rating });
+      $$('[data-r]', app).forEach((x) => x.classList.toggle('on', Number(x.dataset.r) <= d.rating));
+    }));
+    $('#servings-pick', app).onchange = (e) => { servings = e.target.value ? Number(e.target.value) : null; draw(); };
+    const skip = $('#skip', app);
+    if (skip) skip.onclick = () => { servings = null; draw(); };
+    $('#add', app).onclick = async () => {
+      if (dishInList(d.id) && !(await confirmSheet(`「${d.name}」已經喺購買清單，再加多一份？`, '再加一份', false))) return;
+      const n = await store.addDishToList(d, servings);
+      toast(`已加 ${n} 樣材料去購買清單`);
+    };
+  };
+  draw();
+}
+
+/* ---------- Dish create / edit ---------- */
+export function renderDishEditor(app, id) {
+  const existing = id ? store.dish(id) : null;
+  if (id && !existing) { app.innerHTML = `${topbar('編輯菜式')}<div class="empty">搵唔到呢個菜式</div>`; return; }
+  const draft = existing
+    ? JSON.parse(JSON.stringify(existing))
+    : { name: '', category: '', category_other: '', region: '', servings: 2, rating: 0, ingredients: [], method: '' };
+  let cleanupDrag = null;
+
+  const valid = () => draft.name.trim() && draft.category && (draft.category !== 'other' || (draft.category_other || '').trim()) && (draft.region || '').trim();
+
+  app.innerHTML = `${topbar(existing ? '編輯菜式' : '新增菜式', { left: backBtn(existing ? `#/dish/${encodeURIComponent(existing.id)}` : '#/menu') })}
+    <form class="page" id="dish-form" novalidate style="padding-top:12px">
+      <div class="field"><label for="name">菜名 <span class="req">*</span></label><input id="name" maxlength="40" value="${esc(draft.name)}" placeholder="例如 番茄炒蛋"></div>
+      <div class="field"><label>類別 <span class="req">*</span></label>
+        <div class="chips" style="flex-wrap:wrap">${CATEGORIES.map((c) => `<button type="button" class="chip ${draft.category === c.id ? 'on' : ''}" data-cat="${c.id}">${c.emoji} ${c.label}</button>`).join('')}</div>
+        <input id="cat-other" class="${draft.category === 'other' ? '' : 'hidden'}" maxlength="20" placeholder="自己打類別，例如 蛋、湯、甜品" value="${esc(draft.category_other || '')}">
+      </div>
+      <div class="field"><label for="region">國家／地區 <span class="req">*</span></label>
+        <input id="region" list="regions" maxlength="20" value="${esc(draft.region || '')}" placeholder="例如 香港、日本">
+        <datalist id="regions">${REGIONS.map((r) => `<option value="${esc(r)}">`).join('')}</datalist>
+      </div>
+      <div class="field"><label for="servings">預設人數</label>
+        <input id="servings" type="number" inputmode="numeric" min="1" max="30" value="${esc(draft.servings || '')}" style="max-width:120px"></div>
+
+      <div class="field">
+        <div class="row"><label class="grow" style="margin:0">材料</label><button type="button" class="btn-small" id="open-picker">＋ 加材料</button></div>
+        <div class="dropzone" id="drop" style="margin-top:6px"></div>
+        <div class="hint">撳「加材料」，然後撳一下就加入；或者長按材料拖落上面個框。</div>
+      </div>
+
+      <div class="field"><label for="method">做法</label><textarea id="method" placeholder="1. …">${esc(draft.method || '')}</textarea></div>
+
+      <div class="field"><label>相片（自己煮嘅成品，可選）</label>
+        <div class="photo-pick"><div class="thumb" id="thumb">${draft.photo ? `<img src="${esc(draft.photo)}" alt="">` : '📷'}</div>
+          <div class="stack"><button type="button" class="btn-small" id="photo">揀相</button>${draft.photo ? '<button type="button" class="btn-small danger" id="rm-photo">移除相片</button>' : ''}</div></div>
+        <div class="hint">相片會自動壓縮（約 300 KB）。</div>
+      </div>
+
+      ${existing ? `<div class="field"><button type="button" class="btn-block danger" id="del">刪除呢個菜式</button></div>` : ''}
+      <div class="savebar"><div class="error" id="dish-err"></div><button type="submit" class="btn-primary btn-block" id="save">儲存</button>
+        <div class="hint" id="why" style="text-align:center"></div></div>
+    </form>`;
+
+  const form = $('#dish-form', app);
+  const refreshSave = () => {
+    const ok = valid();
+    $('#save', app).disabled = !ok;
+    const missing = [];
+    if (!draft.name.trim()) missing.push('菜名');
+    if (!draft.category || (draft.category === 'other' && !(draft.category_other || '').trim())) missing.push('類別');
+    if (!(draft.region || '').trim()) missing.push('國家／地區');
+    $('#why', app).textContent = ok ? '' : `要填：${missing.join('、')}`;
+  };
+
+  const drawLines = () => {
+    const box = $('#drop', app);
+    box.innerHTML = draft.ingredients.length
+      ? draft.ingredients.map((l, i) => {
+          const ing = l.ingredient_id ? store.ingredient(l.ingredient_id) : null;
+          return `<div class="edit-line" data-i="${i}">
+            ${itemImg(ing || { emoji: '🥣' }, 'mini-img')}
+            <span class="nm">${esc(ing?.name || l.name)}</span>
+            ${qtyInputHTML(l.qty)}
+            <span class="unit-fixed">${esc(l.unit || unitFor(ing || { name: l.name }))}</span>
+            <button type="button" class="icon-btn danger" data-rm="${i}" aria-label="移除">✕</button>
+          </div>`;
+        }).join('')
+      : `<div class="empty">將材料拖嚟呢度</div>`;
+    installQtyFields();
+    $$('[data-f]', box).forEach((inp) => (inp.onchange = inp.oninput = () => {
+      const i = Number(inp.closest('[data-i]').dataset.i);
+      const f = inp.dataset.f;
+      if (f === 'qty') { const v = readQty(inp); if (v !== null) draft.ingredients[i].qty = v; }
+      else draft.ingredients[i][f] = inp.value;
+    }));
+    $$('[data-rm]', box).forEach((b) => (b.onclick = () => { draft.ingredients.splice(Number(b.dataset.rm), 1); drawLines(); }));
+  };
+
+  const addIngredient = (ingId) => {
+    const ing = store.ingredient(ingId);
+    if (!ing) return;
+    if (draft.ingredients.some((l) => l.ingredient_id === ingId)) { toast(`${ing.name} 已經加咗`); return; }
+    draft.ingredients.push({ ingredient_id: ing.id, name: ing.name, qty: '', unit: unitFor(ing) });
+    drawLines();
+    markPicked();
+    const last = $('#drop', app).lastElementChild;
+    if (last) last.querySelector('input[data-f=qty]')?.focus({ preventScroll: true });
+  };
+
+  let pickerEl = null;
+  const markPicked = () => {
+    if (!pickerEl) return;
+    const ids = new Set(draft.ingredients.map((l) => l.ingredient_id));
+    $$('[data-ing]', pickerEl).forEach((b) => b.classList.toggle('added', ids.has(b.dataset.ing)));
+  };
+
+  const openPicker = () => {
+    let tab = 'ingredient', q = '';
+    pickerEl = openSheet({
+      title: '加材料', short: true,
+      body: `<div class="tabs"><button type="button" data-t="ingredient" class="on">材料</button><button type="button" data-t="seasoning">調味料</button></div>
+        <input type="search" id="pq" placeholder="搵材料…" style="margin-bottom:10px">
+        <div class="pick-grid" id="pgrid"></div>
+        <div class="hint" style="margin-top:10px">搵唔到？去「材料庫」新增。</div>`,
+      onClose: () => { if (cleanupDrag) cleanupDrag(); cleanupDrag = null; pickerEl = null; },
+    });
+    const drawPick = () => {
+      const list = store.ingredients().filter((i) => i.kind === tab && (!q || i.name.includes(q)));
+      $('#pgrid', pickerEl).innerHTML = list.map((i) => `<button type="button" class="pick-item" data-ing="${esc(i.id)}">${itemImg(i)}<span class="nm">${esc(i.name)}</span></button>`).join('') || '<div class="muted">冇結果</div>';
+      markPicked();
+    };
+    $$('[data-t]', pickerEl).forEach((b) => (b.onclick = () => { tab = b.dataset.t; $$('[data-t]', pickerEl).forEach((x) => x.classList.toggle('on', x === b)); drawPick(); }));
+    $('#pq', pickerEl).oninput = (e) => { q = e.target.value.trim(); drawPick(); };
+    $('#pgrid', pickerEl).addEventListener('click', (e) => { const b = e.target.closest('[data-ing]'); if (b) addIngredient(b.dataset.ing); });
+    cleanupDrag = enableDrag({ source: $('#pgrid', pickerEl), dropzone: () => $('#drop', app), onDrop: addIngredient });
+    drawPick();
+    $('#drop', app).scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+
+  // wire inputs
+  $('#name', app).oninput = (e) => { draft.name = e.target.value; refreshSave(); };
+  $$('[data-cat]', app).forEach((b) => (b.onclick = () => {
+    draft.category = b.dataset.cat;
+    $$('[data-cat]', app).forEach((x) => x.classList.toggle('on', x === b));
+    $('#cat-other', app).classList.toggle('hidden', draft.category !== 'other');
+    if (draft.category === 'other') $('#cat-other', app).focus();
+    refreshSave();
+  }));
+  $('#cat-other', app).oninput = (e) => { draft.category_other = e.target.value; refreshSave(); };
+  $('#region', app).oninput = (e) => { draft.region = e.target.value; refreshSave(); };
+  $('#servings', app).oninput = (e) => { draft.servings = e.target.value ? Math.max(1, Number(e.target.value)) : ''; };
+  $('#method', app).oninput = (e) => { draft.method = e.target.value; };
+  $('#open-picker', app).onclick = openPicker;
+  $('#photo', app).onclick = async () => {
+    const url = await pickPhoto();
+    if (!url) return;
+    Object.assign(draft, { photo: url, _photoPending: true, photo_v: now(), photo_path: null });
+    $('#thumb', app).innerHTML = `<img src="${url}" alt="">`;
+  };
+  const rm = $('#rm-photo', app);
+  if (rm) rm.onclick = () => { Object.assign(draft, { photo: null, _photoPending: false, photo_v: now(), photo_path: null }); $('#thumb', app).textContent = '📷'; rm.remove(); };
+  const del = $('#del', app);
+  if (del) del.onclick = async () => {
+    if (await confirmSheet(`刪除「${draft.name}」？`, '刪除')) { await store.deleteDish(draft.id); toast('已刪除'); go('#/menu'); }
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (!valid()) return;
+    closeSheet();
+    const clean = { ...draft, name: draft.name.trim(), region: draft.region.trim(), category_other: draft.category === 'other' ? draft.category_other.trim() : '' };
+    clean.ingredients = clean.ingredients.map((l) => ({ ...l, unit: (l.unit || unitFor(store.ingredient(l.ingredient_id) || { name: l.name })).trim() }));
+    await store.saveDish(clean);
+    toast('已儲存');
+    go('#/menu'); // after saving, back to the menu page
+  };
+
+  drawLines();
+  refreshSave();
+  return { cleanup: () => { if (cleanupDrag) cleanupDrag(); closeSheet(); } };
+}

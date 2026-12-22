@@ -3,12 +3,12 @@
 You are redesigning the **look** of an existing, working PWA. The logic, data and sync already work and are in use. Change how it looks and feels; do not change what it does.
 
 - Repo: `github.com/jonathanmacc-ai/maisung` (private). Live site: https://maisung.netlify.app
-- Current version: `v16/` (always check `netlify.toml` for the newest). Owner: Jonathan Mak (Cantonese and English).
+- Current version: `v17/` (always check `netlify.toml` for the newest). Owner: Jonathan Mak (Cantonese and English).
 - Users: about 20 to 30 friends, almost all on **iPhone, Safari, installed via "Add to Home Screen"**.
 
 ## 1. Hard rules
 
-1. **Never edit an existing version folder.** Copy the newest folder (the one `netlify.toml` publishes, now `v16/`) to the next free number (`v17/`) and work only there. When done, point `publish` in `netlify.toml` to your folder, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v17.0.0`) and `APP_VERSION` in `js/config.js`.
+1. **Never edit an existing version folder.** Copy the newest folder (the one `netlify.toml` publishes, now `v17/`) to the next free number (`v18/`) and work only there. When done, point `publish` in `netlify.toml` to your folder, and bump `VERSION` in your folder's `sw.js` (e.g. `maisung-v18.0.0`) and `APP_VERSION` in `js/config.js`.
 2. **No build step.** Plain HTML, CSS and ES modules served as static files. No npm, bundler, framework, or CDN UI kit. Netlify serves the folder as-is.
 3. **Zero running cost.** Free tiers only. No paid fonts or services.
 4. **UI labels stay in Cantonese** (traditional Chinese, Hong Kong wording). Keep the exact names in section 5.
@@ -34,7 +34,7 @@ You are redesigning the **look** of an existing, working PWA. The logic, data an
 - Bottom sheets (`#sheet-root`) are used for pickers and small forms; keep them reachable by thumb.
 - Avoid heavy effects (big blurs, many shadows, 3D flips): it runs on older iPhones too.
 
-## 4. File map (v16)
+## 4. File map (v17)
 
 | File | What it is | Redesign? |
 |---|---|---|
@@ -57,7 +57,7 @@ Routes are hash based (`#/menu`, `#/dish/<id>` …). Screens:
 
 1. **登入 / 建立帳戶** (`views/auth.js`): tabs 登入 / 建立帳戶; fields 用戶名（唯一）(placeholder 例如 molly_yau), 可以點稱呼？ (placeholder 例如 Molly Yau), 電郵, 密碼; buttons 登入, 建立帳戶, 忘記密碼？, 用 Google 登入. Shows a "請確認電郵" card after sign-up. Also 設定新密碼 (reset password) screen.
 2. **主頁** (`views/home.js`): header with avatar (to 個人資料), name, sync status pill (已同步 / 同步緊… / 離線，稍後同步), gear (to 設定). **Three full-width bands stacked top to bottom: 今晚食乜餸, 材料庫, 購買清單**, together filling almost the whole screen; each has a big icon, label, count line and ›. The 購買清單 band's 🛒 has a number badge. At the bottom a **pull-up curtain** peeks about 76 px (handle + 🎲 今晚食咩好？向上拉抽一抽). Drag it up or tap to open (向下拉收埋 to close). Inside: a lottery ball machine (glass dome on a stand, balls labelled with each dish's first character) and a 攪珠！ button. Balls tumble about 2.2 s, the winner drops down the chute (about 3 s in total), then a result card shows: ✕ top-left (discard, back to machine), 加入購買清單 top-right, picture, name, tags, stars, ingredients, 再攪過 and 睇做法. Counts on the bands update in place (`refresh`) so the curtain never closes mid-draw. No extra small shopping-list button.
-3. **菜單** (`views/menu.js` → `renderMenu`): title 菜單; search 搵菜式…; sort 按名稱 / 按評分 / 最近新增; filter chips; grid of dish cards (photo or category emoji, name, category · region, stars). Each card has **改名** (pencil) and a **red trash** delete button (asks to confirm). Floating button ＋ 新增菜式.
+3. **菜單** (`views/menu.js` → `renderMenu`): title 菜單; search 搵菜式…; sort 按名稱 / 按評分 / 最近新增; filter chips; grid of dish cards (photo or category emoji, name, category · region, stars). Top-right 編輯 / 完成 (`#menu-edit`); only in 編輯 mode does each card show **改名** (pencil) and a **red trash** delete button (asks to confirm). Floating button ＋ 新增菜式.
 4. **菜式詳情** (`renderDish`): photo, name, tags, 我嘅評分 (5 tappable stars), 材料 card with 人數 picker: a native `<select>` (scroll wheel on iPhone) starting at 請選擇, options 1 to 20 人; quantities scale, unselected = dish default, 做法, button 加入購買清單. Top right 編輯.
 5. **新增菜式 / 編輯菜式** (`renderDishEditor`): 菜名, 類別 (魚 / 肉 / 菜 / 其他 + free text), 國家／地區, 預設人數, 材料 drop zone (將材料拖嚟呢度) with lines of name + 數量 + 單位 + remove, ＋ 加材料 opens picker sheet (tabs 材料 / 調味料, search, grid), 做法, 相片, 刪除呢個菜式, sticky 儲存 (disabled until required fields; hint 要填：…).
 6. **材料庫** (`views/library.js`): two columns **調味料** and **材料** with counts, search, ＋ 新增; tap an item to open the edit sheet (photo, 名稱, 分類, 圖示, 儲存, 刪除).
@@ -72,7 +72,7 @@ Element ids and data attributes per view (search the view file before renaming a
 
 - auth: `#auth-form` (fields `username`, `display`, `email`, `password` by name/id), `#auth-err`, `#forgot`, `#google`, `#local`, `[data-tab]`, reset: `#pw`, `#np`, `#np2`, `#pw-err`
 - home: `#sync-pill` (replaced in place by `syncPill()`)
-- menu: `#q`, `#sort`, `#cats` / `[data-cat]`, `#grid`, `[data-rename]`, `[data-del]`, rename sheet `#rn`, `#rn-save`, `#rn-err`, `#rn-full`
+- menu: `#menu-edit`, `#q`, `#sort`, `#cats` / `[data-cat]`, `#grid`, `[data-rename]`, `[data-del]`, rename sheet `#rn`, `#rn-save`, `#rn-err`, `#rn-full`
 - dish: `#rate` / `[data-r]`, `#servings-pick`, `#skip`, `#add`
 - editor: `#dish-form`, `#name`, `[data-cat]`, `#cat-other`, `#region`, `#servings`, `#open-picker`, `#drop`, `.edit-line[data-i]`, `input[data-f=qty|unit]`, `[data-rm]`, `#method`, `#photo`, `#rm-photo`, `#thumb`, `#del`, `#save`, `#why`, `#dish-err`; picker sheet `[data-t]`, `#pq`, `#pgrid`, `.pick-item[data-ing]`, class `added`
 - library: `#q`, `#cols`, `[data-id]`, `#add`; sheet `#ithumb`, `#iphoto`, `#irm`, `#iname`, `[data-k]`, `#iemoji`, `#ierr`, `#isave`, `#idel`
