@@ -71,7 +71,7 @@ Routes are hash based (`#/home`, `#/menu`, `#/dish/<id>`, `#/list`, `#/library`,
 **1. 登入 / 建立帳戶** (`views/auth.js`). Tabs 登入 / 建立帳戶; fields 用戶名（唯一）(例如 molly_yau), 可以點稱呼？ (例如 Molly Yau), 電郵, 密碼; buttons 登入, 建立帳戶, 忘記密碼？. **Email only: no Google button.** "請確認電郵" card after sign-up; 設定新密碼 screen.
 Hooks: `#auth-form` (fields `username`, `display`, `email`, `password`), `#auth-err`, `#forgot`, `#local`, `[data-tab]`; reset `#pw`, `#np`, `#np2`, `#pw-err`.
 
-**2. 主頁** (`views/home.js`, `views/draw.js`). Header: avatar and name (both open 個人資料, name has ✎), sync pill (已同步 / 同步緊… / 離線，稍後同步), gear. Three full-width bands: 今晚食乜餸, 材料庫, 購買清單 (🛒 with number badge). Counts update in place.
+**2. 主頁** (`views/home.js`, `views/draw.js`). Header: avatar and name (both open 個人資料, name has ✎), sync pill (已同步 / 同步緊… / 離線，稍後同步), gear. Three full-width bands: 菜式, 材料庫, 購買清單 (🛒 with number badge). Counts update in place.
 Pull-up curtain at the bottom (🎲 今晚食咩好？向上拉抽一抽 / 向下拉收埋): ball machine, 攪珠！ button, hint 評分高嘅餸機會大啲, and a switch 「📱 波跟電話傾斜碌」 (off by default, saved in localStorage; only when it is turned on does iPhone ask for motion access; if refused it turns itself off). Pressing 攪珠！ carries on from where the balls are (no reset): mix 2.2 s, the winner drops 0.8 s, then it grows into a big **gashapon capsule** that opens when tapped, twisted sideways, or by itself after about 1.3 s, revealing the dish, then the result card: ✕ (discard), 加入購買清單, picture, name, tags, stars, ingredients, 再攪過, 睇做法.
 Hooks: `#sync-pill`, `#sub-menu`, `#sub-lib`, `#sub-list`, `#cart-ico`, `#drawer` (`.open`), `#drawer-handle`, `.drawer-title`, `#drawer-body`, `#machine` (canvas), `#draw-stage`, `#draw-go`, `#tilt-on`, `.tilt-toggle`, `.capsule-wrap`, `.capsule` (`.open`), `.cap-top`, `.cap-bot`, `.cap-inside`, `#draw-x`, `#draw-add`, `#draw-again`.
 
@@ -127,3 +127,4 @@ Login/auth logic, sync, database, new features. Planned later (leave room in the
 v42: seasonings in any recipe unit (g, 粒, 茶匙…) → 1 shop unit; recipe pieces (片 粒 瓣) → the item's shop unit (薑 嚿, 蒜頭 個); g/kg of things sold by the 斤 → 斤 rounded up to half 斤. Badges are clipped to the card.
 
 v44 攪珠 order: shake (air jets, 1.3 s) → stir (no jets, balls settle and swirl, to 2.2 s) → the lowest ball slides to the hole and falls down the chute → capsule grows at the chute exit (`cap-land`), never moving upwards.
+v45: home band and hints say 菜式 instead of 今晚食乜餸 (app name and sign-in tagline unchanged).
