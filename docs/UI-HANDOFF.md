@@ -131,3 +131,4 @@ v45: home band and hints say 菜式 instead of 今晚食乜餸 (app name and sig
 v46: the 菜式 category wheel now filters by where it stops (others disappear, the rest slide together, FLIP animation); tapping the item in the frame pins it so several show together; 全部 clears. Replaces the v36–v39 scroll-linking.
 
 v47: film-style pictures (menu-photos/*.webp, 400 x 400, all in SHELL) replace the emoji on the three home bands (transparent cut-outs), the category wheel, section headings, category chips in the dish editor and the three sample dishes. A dish without a photo shows its category picture (dishPhoto / catPhoto / homePhoto in js/itemphotos.js).
+v48: the 菜式 category wheel is locked to the horizontal axis (`overflow-y: hidden`, vertical drags on the wheel are cancelled, pictures not draggable).

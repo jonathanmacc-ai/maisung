@@ -51,3 +51,4 @@ Netlify publishes the folder named in `netlify.toml` (currently `v43`).
 - `v44/` 攪珠: shake, then stir (balls settle), lowest ball drops out; capsule grows at the chute instead of rising
 - `v45/` home band 今晚食乜餸 renamed 菜式
 - `v46/` 菜式 wheel filters by where it stops; cards slide together (FLIP)
+- `v48/` 菜式 category wheel locked to sideways only (overflow-y hidden, vertical drags blocked)
