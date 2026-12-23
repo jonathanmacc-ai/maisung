@@ -125,3 +125,5 @@ Login/auth logic, sync, database, new features. Planned later (leave room in the
 **Rule (owner, v42): the shopping list shows shop units in whole numbers.** Recipes keep cooking amounts; on the list, spoons/cups/ml of a seasoning become 1 支 / 樽 / 包 (`buyForm` in units.js, `buyUnitFor`), several dishes needing it still make 1; countable units round up; weights (g, kg, 斤, 両) stay. Old list rows are converted when shown (`cart.js buyOf`).
 **Gesture (owner, v42): 菜單 dish cards and 材料庫 items** — tap = +1, press and slide right/left = more/fewer on the shopping list (0 removes it; badge changes live), press still 0.6 s = edit / open. Vertical scrolling unaffected (`js/swipeqty.js`, `touch-action: pan-y`).
 v42: seasonings in any recipe unit (g, 粒, 茶匙…) → 1 shop unit; recipe pieces (片 粒 瓣) → the item's shop unit (薑 嚿, 蒜頭 個); g/kg of things sold by the 斤 → 斤 rounded up to half 斤. Badges are clipped to the card.
+
+v44 攪珠 order: shake (air jets, 1.3 s) → stir (no jets, balls settle and swirl, to 2.2 s) → the lowest ball slides to the hole and falls down the chute → capsule grows at the chute exit (`cap-land`), never moving upwards.

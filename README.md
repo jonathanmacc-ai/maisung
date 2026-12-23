@@ -48,3 +48,4 @@ Netlify publishes the folder named in `netlify.toml` (currently `v43`).
 - `v41/` also: 菜單 / 材料庫 press-and-slide sideways to change the amount; hold still 0.6 s to edit
 - `v42/` fix: seasonings in any recipe unit → 1 shop unit; 薑片 → 嚿, 蒜粒 → 個; g of meat → 斤; badge stays in card
 - `v43/` item photos batch 2 and 3 (256×256 WebP), 7 new items: 日式納豆 乳酪 花生 白蘿蔔 洗碗海綿 保鮮袋 香口膠
+- `v44/` 攪珠: shake, then stir (balls settle), lowest ball drops out; capsule grows at the chute instead of rising
