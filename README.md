@@ -50,3 +50,4 @@ Netlify publishes the folder named in `netlify.toml` (currently `v43`).
 - `v43/` item photos batch 2 and 3 (256×256 WebP), 7 new items: 日式納豆 乳酪 花生 白蘿蔔 洗碗海綿 保鮮袋 香口膠
 - `v44/` 攪珠: shake, then stir (balls settle), lowest ball drops out; capsule grows at the chute instead of rising
 - `v45/` home band 今晚食乜餸 renamed 菜式
+- `v46/` 菜式 wheel filters by where it stops; cards slide together (FLIP)

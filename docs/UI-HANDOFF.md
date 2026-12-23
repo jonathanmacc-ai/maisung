@@ -128,3 +128,4 @@ v42: seasonings in any recipe unit (g, 粒, 茶匙…) → 1 shop unit; recipe p
 
 v44 攪珠 order: shake (air jets, 1.3 s) → stir (no jets, balls settle and swirl, to 2.2 s) → the lowest ball slides to the hole and falls down the chute → capsule grows at the chute exit (`cap-land`), never moving upwards.
 v45: home band and hints say 菜式 instead of 今晚食乜餸 (app name and sign-in tagline unchanged).
+v46: the 菜式 category wheel now filters by where it stops (others disappear, the rest slide together, FLIP animation); tapping the item in the frame pins it so several show together; 全部 clears. Replaces the v36–v39 scroll-linking.
